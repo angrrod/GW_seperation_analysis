@@ -170,6 +170,27 @@ def get_asd_dataset_path() -> Path:
     )
 
 
+def get_copula_checkpoint_path(run_id: str | None = None) -> Path:
+    """Select model_latest.pt from the newest numbered copula job by default."""
+    root = get_dingo_dir_data() / "training_copula"
+    if run_id is not None:
+        if not re.fullmatch(r"[0-9]+", run_id):
+            raise ValueError("Copula training job ID must contain only digits.")
+        checkpoint = root / f"job_{run_id}" / "model_latest.pt"
+        if checkpoint.is_file():
+            return checkpoint
+        raise FileNotFoundError(f"Copula checkpoint not found: {checkpoint}")
+
+    candidates = []
+    for checkpoint in root.glob("job_*/model_latest.pt"):
+        match = re.fullmatch(r"job_([0-9]+)", checkpoint.parent.name)
+        if match and checkpoint.is_file():
+            candidates.append((int(match[1]), checkpoint))
+    if not candidates:
+        raise FileNotFoundError(f"No job_*/model_latest.pt checkpoints found under {root}")
+    return max(candidates)[1]
+
+
 def get_embedding_svd_cache_dir() -> Path:
     """Shared embedding preparation cache on the current cluster's scratch."""
     root = Path(os.environ.get(

@@ -847,7 +847,7 @@ class DINGO_pipeline(Pipeline_Amortized):
             "parameters" : parameters
         }
 
-    def load_model(self,model_name:str = "model_latest.pt"):
+    def load_model(self, model_name: str | Path = "model_latest.pt"):
         latest_model_path = self.train_dir / model_name
         device            = self.local_settings.get("device", "cpu")
         
@@ -870,7 +870,7 @@ class DINGO_pipeline(Pipeline_Amortized):
     def infer_from_strain(self,num_samples:int,model_name:str = "model_latest.pt"):
         return self.infer(num_samples,self.build_context_from_initialized_scenario(),model_name)
 
-    def infer(self,num_samples:int, injection,model_name:str = "model_latest.pt"):
+    def infer(self, num_samples: int, injection, model_name: str = "model_latest.pt", *, model=None):
         """_summary_
 
         Args:
@@ -883,7 +883,7 @@ class DINGO_pipeline(Pipeline_Amortized):
         Returns:
             pd.Dataframe: posterior distribution 
         """
-        current_model   = self.load_model(model_name)
+        current_model   = self.load_model(model_name) if model is None else model
         sampler         = GWSampler(model = current_model)
         sampler.context = injection
         sampler.run_sampler(num_samples=num_samples, batch_size=1_000, isJoint = True)

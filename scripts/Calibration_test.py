@@ -1,4 +1,4 @@
-from setUpLoggerScenario import setUpLoggerScenario
+from scenario.setUpLoggerScenario import setUpLoggerScenario
 from Pipeline import DINGO_pipeline
 from dingo.core.result import Result, make_pp_plot
 from pathlib import Path
@@ -6,6 +6,8 @@ import numpy as np
 import pandas as pd
 from bilby.core.prior import Prior, PriorDict
 from collections.abc import Mapping
+import argparse
+from utils.paths import get_copula_checkpoint_path
 
 GROUP_SUFFIXES = {
     "waveFormA": "A",
@@ -283,7 +285,11 @@ def make_calibration_result(
 
     return result
 
-def Main():
+def Main(argv=None):
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--training-job-id", help="Copula training job ID. Defaults to the newest job with a checkpoint.")
+    args = parser.parse_args(argv)
+    checkpoint = get_copula_checkpoint_path(args.training_job_id).resolve()
     n_events            = 100
     n_posterior_samples = 5000
     
@@ -295,8 +301,11 @@ def Main():
     ]
     
     scenario,logger,_,data_dir = setUpLoggerScenario()
-    dataPipeline               = DINGO_pipeline(logger,scenario,False) # read from Dingo/data/training_run/model_latest.pt
-    plot_prior                 = scenario.prior.getJointPriors()
+    dataPipeline               = DINGO_pipeline(logger, scenario, False)
+    dataPipeline.local_settings["device"] = "cpu"
+    model = dataPipeline.load_model(checkpoint)
+    plot_prior = scenario.prior.getJointPriors(apply_scenario_controls=False)
+    settings = scenario.configs["dataset_settings"]
     
     results = []
     for i in range(n_events):
@@ -305,11 +314,22 @@ def Main():
             i + 1,
             n_events,
         )
-        theta_true  = scenario.prior.GetWaveFormParamsSampled()  #dict of 2 events listed
-        context     = dataPipeline.build_context_from_initialized_scenario(theta_true)
+        theta_true = scenario.prior.GetWaveFormParamsSampled(apply_scenario_controls=False)
+        scenario.ifos.set_strain_data_from_power_spectral_densities(
+            sampling_frequency=settings["f_s"],
+            duration=settings["T"],
+            start_time=0.0,
+        )
+        for parameters in theta_true:
+            scenario.ifos.inject_signal(
+                waveform_generator=scenario.wg,
+                parameters=parameters,
+            )
+        context = dataPipeline.build_context_from_initialized_scenario(theta_true)
         posterior_samples = dataPipeline.infer(
             num_samples = n_posterior_samples,
-            injection   = context
+            injection   = context,
+            model       = model,
         )
         
         result = make_calibration_result(

@@ -96,10 +96,12 @@ class SamplerPrior():
     
     # needed for joint parameter estimation
     # independent priors for both
-    def getJointPriors(self):
+    def getJointPriors(self, *, apply_scenario_controls=True):
         self.logger.info("$$$ getting joint priors")
         #get waveforms with prior around actual values
         priors = self._build_joint_prior()
+        if not apply_scenario_controls:
+            return priors
         priors = self._applyRestrictedPrior(priors)
         # Apply the normal scenario prior controls.
         priors = self.fixJointPriors(
@@ -135,8 +137,8 @@ class SamplerPrior():
         return priors
 
     
-    def GetWaveFormParamsSampled(self):
-        prior = self.getJointPriors()
+    def GetWaveFormParamsSampled(self, *, apply_scenario_controls=True):
+        prior = self.getJointPriors(apply_scenario_controls=apply_scenario_controls)
         injct = prior.sample()
         dict_A = self.filter_dict_by_suffix(injct, "_A")
         dict_B = self.filter_dict_by_suffix(injct, "_B")
