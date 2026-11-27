@@ -20,7 +20,6 @@ class SamplerPrior():
         **self.extrinsic_prior_config,
     }
 
-
     def _build_single_prior(self):
         single_prior = bilby.core.prior.PriorDict()
         joint_prior = self._build_joint_prior()
@@ -44,6 +43,7 @@ class SamplerPrior():
     def GetSinglePrior(self,waveformIdx = 0):
         self.logger.info("$$$ getting a waveform prior")
         single_prior = self._build_single_prior()
+        single_prior = self._applyRestrictedPrior(single_prior, waveformIdx)
 
         # fixed_priors   = ["geocent_time"]# "chirp_mass", ,"mass_ratio","luminosity_distance"
         fixed_priors = [
@@ -100,6 +100,7 @@ class SamplerPrior():
         self.logger.info("$$$ getting joint priors")
         #get waveforms with prior around actual values
         priors = self._build_joint_prior()
+        priors = self._applyRestrictedPrior(priors)
         # Apply the normal scenario prior controls.
         priors = self.fixJointPriors(
             priors,
@@ -215,6 +216,56 @@ class SamplerPrior():
 
         return priors
     
+    def _applyRestrictedPrior(self, priors, waveformIdx=None):
+        """Explicit support for the fixed, nonspinning two-signal experiment.
+
+        Preserve existing prior densities within these bounds. For a single
+        waveform, select A or B with waveformIdx; B's time support is the envelope
+        implied by t_B = t_A - delta_t_AB in the joint experiment.
+        """
+        if not self.configs["prior_controls"]["restrict_prior"]:
+            return priors
+
+        bounds = {
+            "chirp_mass_A": (7.0, 10.0),
+            "chirp_mass_B": (7.0, 10.0),
+            "geocent_time_A": (51.15, 51.25),
+            "delta_t_AB": (0.05, 0.15),
+        }
+        if waveformIdx is not None:
+            if waveformIdx not in (0, 1):
+                raise ValueError("waveformIdx must be 0 (A) or 1 (B).")
+            suffix = ("_A", "_B")[waveformIdx]
+            bounds = {
+                "chirp_mass": bounds[f"chirp_mass{suffix}"],
+                "geocent_time": ((51.15, 51.25) if waveformIdx == 0
+                                 else (51.0, 51.2)),
+            }
+
+        for key, (minimum, maximum) in bounds.items():
+            parameter_prior = copy.deepcopy(priors[key])
+            if (minimum < parameter_prior.minimum
+                    or maximum > parameter_prior.maximum):
+                raise ValueError(
+                    f"Restricted bounds [{minimum}, {maximum}] for {key} "
+                    "must lie within the configured prior support."
+                )
+            parameter_prior.minimum = minimum
+            parameter_prior.maximum = maximum
+            priors[key] = parameter_prior
+            self.logger.info(
+                f"$$$ restricted prior {key}: [{minimum}, {maximum}]"
+            )
+
+        suffixes = ("_A", "_B") if waveformIdx is None else ("",)
+        for suffix in suffixes:
+            for parameter in ("a_1", "a_2", "tilt_1", "tilt_2", "phi_12", "phi_jl"):
+                key = f"{parameter}{suffix}"
+                if key in priors:
+                    priors[key] = DeltaFunction(0.0, name=key)
+                    self.logger.info(f"$$$ restricted nonspinning prior {key}: 0")
+        return priors
+
     def _fixPriorValue(
         self,
         priors,
@@ -234,67 +285,71 @@ class SamplerPrior():
 
             return priors
 
-        if not self.configs["prior_controls"]["restrict_prior"]:
-            return priors
-
-        parameter_prior = priors[key]
-
-        if (
-            value > parameter_prior.maximum
-            or value < parameter_prior.minimum
-        ):
-            raise ValueError(
-                f"value: {value} not supported in prior "
-                f"[{parameter_prior.minimum}, "
-                f"{parameter_prior.maximum}] for {key}"
-            )
-
-        upperDiff = parameter_prior.maximum - value
-        lowerDiff = value - parameter_prior.minimum
-
-        priorRange = (
-            parameter_prior.maximum
-            - parameter_prior.minimum
-        )
-
-        restriction_str = self.configs[
-            "prior_controls"
-        ]["restriction_str"]
-
-        tolerance = 1e-3
-
-        delta = (
-            restriction_str
-            * min(upperDiff, lowerDiff)
-        )
-
-        if upperDiff < tolerance:
-            priorMin = value - priorRange * restriction_str
-            priorMax = value + delta
-
-        elif lowerDiff < tolerance:
-            priorMin = value - delta
-            priorMax = value + priorRange * restriction_str
-
-        else:
-            priorMin = value - delta
-            priorMax = value + delta
-
-        parameter_prior.minimum = priorMin
-        parameter_prior.maximum = priorMax
-
-        self.logger.info(
-            f"$$$ tightening prior {key}, "
-            f"with bounds: {priorMin} and {priorMax}"
-        )
-
+        # Legacy symmetric restriction disabled. Explicit restrictions are
+        # applied once by _applyRestrictedPrior before optional delta fixing.
+        # if not self.configs["prior_controls"]["restrict_prior"]:
+        #     return priors
+        #
+        # parameter_prior = priors[key]
+        #
+        # if (
+        #     value > parameter_prior.maximum
+        #     or value < parameter_prior.minimum
+        # ):
+        #     raise ValueError(
+        #         f"value: {value} not supported in prior "
+        #         f"[{parameter_prior.minimum}, "
+        #         f"{parameter_prior.maximum}] for {key}"
+        #     )
+        #
+        # upperDiff = parameter_prior.maximum - value
+        # lowerDiff = value - parameter_prior.minimum
+        #
+        # priorRange = (
+        #     parameter_prior.maximum
+        #     - parameter_prior.minimum
+        # )
+        #
+        # restriction_str = self.configs[
+        #     "prior_controls"
+        # ]["restriction_str"]
+        #
+        # tolerance = 1e-3
+        #
+        # delta = (
+        #     restriction_str
+        #     * min(upperDiff, lowerDiff)
+        # )
+        #
+        # if upperDiff < tolerance:
+        #     priorMin = value - priorRange * restriction_str
+        #     priorMax = value + delta
+        #
+        # elif lowerDiff < tolerance:
+        #     priorMin = value - delta
+        #     priorMax = value + priorRange * restriction_str
+        #
+        # else:
+        #     priorMin = value - delta
+        #     priorMax = value + delta
+        #
+        # parameter_prior.minimum = priorMin
+        # parameter_prior.maximum = priorMax
+        #
+        # self.logger.info(
+        #     f"$$$ tightening prior {key}, "
+        #     f"with bounds: {priorMin} and {priorMax}"
+        # )
+        #
+        # return priors
         return priors
+
     def GetWaveFormParamsFixed(self):
         self.logger.info("$$$ getting fixed waveform parameters")
         
         #convert masses to chirp and ratio
-        m1_1, m2_1   = 10.0, 8.0
-        m1_2, m2_2   = 15.0, 10.0
+        m1_1, m2_1   = 10.0, 9.2
+        m1_2, m2_2   = 10.4, 9.0
         chirp_1, q_1 = self._massesToChirpAndQ(m1_1, m2_1)
         chirp_2, q_2 = self._massesToChirpAndQ(m1_2, m2_2)
         
@@ -310,7 +365,7 @@ class SamplerPrior():
             tilt_2              = 0.0,
             phi_12              = 0.0,  #part of the spin of the black hole
             phi_jl              = 0.0,
-            luminosity_distance = 7500.0, #2000
+            luminosity_distance = 9500.0, #2000
             theta_jn            = 1.0, #angle of angular momentum
             psi                 = 2.659,  #angle of polarization
             phase               = 0.9,

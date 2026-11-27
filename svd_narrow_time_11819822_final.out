@@ -1,0 +1,1780 @@
+Embedding preparation CPUs per task: 103
+SLURM_JOB_ID: 11819822
+SLURM_JOB_USER: vsc37106
+SLURM_JOB_ACCOUNT: lp_biolearning
+SLURM_JOB_NAME: svd_narrow_time
+SLURM_CLUSTER_NAME: mindwell
+SLURM_JOB_PARTITION: batch_graniterapids
+SLURM_NNODES: 1
+SLURM_NODELIST: p11c17n4
+SLURM_JOB_CPUS_PER_NODE: 103
+Date: Wed Nov 18 21:47:03 CET 2026
+Walltime: 02-00:00:00
+========================================================================
+Preparing embedding for /data/leuven/371/vsc37106/GW_separation/configs/training_full.yml
+Embedding cache: /gpfs1/scratch/371/vsc37106/GW_separation/data/embedding_svd/narrow_time/af84c33441bc6be48f3bb78629fc409bf6856ca55bb708dec9fdaecc7a506305
+Loading dataset from /gpfs1/scratch/371/vsc37106/GW_separation/data/waveform_dataset.hdf5.
+Omitting data keys ['polarizations'].
+Setting train transforms.
+Omitting 
+	AddWhiteNoiseComplex
+	RepackageStrainsAndASDS
+	SelectStandardizeRepackageParameters
+	UnpackDict
+	CropMaskStrainRandom
+Loading dataset from /gpfs1/scratch/371/vsc37106/GW_separation/data/asd_dataset.hdf5.
+$$$ SampleExtrinsicParameters modeIsSingle: False
+$$$ BBHExtrinsicPriorDict modeIsSingle: False
+$$$ GetDetectorTimes: isSingle False
+Calculating new parameter standardizations.
+$$$ BBHExtrinsicPriorDict modeIsSingle: False
+Reusing prepared clean, whitened examples: /gpfs1/scratch/371/vsc37106/GW_separation/data/embedding_svd/narrow_time/af84c33441bc6be48f3bb78629fc409bf6856ca55bb708dec9fdaecc7a506305
+Generating SVD basis for ifo:
+Loading dataset from /gpfs1/scratch/371/vsc37106/GW_separation/data/embedding_svd/narrow_time/af84c33441bc6be48f3bb78629fc409bf6856ca55bb708dec9fdaecc7a506305/svd_H1.hdf5.
+Reusing H1 basis (validated=False): /gpfs1/scratch/371/vsc37106/GW_separation/data/embedding_svd/narrow_time/af84c33441bc6be48f3bb78629fc409bf6856ca55bb708dec9fdaecc7a506305/svd_H1.hdf5
+...L1: starting SVD, shape=(100000, 65537), rank=3000
+...L1 done in 109930.2 s.
+Saving dataset to /gpfs1/scratch/371/vsc37106/GW_separation/data/embedding_svd/narrow_time/af84c33441bc6be48f3bb78629fc409bf6856ca55bb708dec9fdaecc7a506305/svd_L1.hdf5.74bdd11f48d84af3bf51e403391bee3d.tmp
+...this took 109941 s.
+Testing SVD basis matrices.
+...H1: validating SVD
+SVD validation: 64/20000 rows, 7.3 s elapsed
+SVD validation: 128/20000 rows, 14.3 s elapsed
+SVD validation: 192/20000 rows, 21.5 s elapsed
+SVD validation: 256/20000 rows, 28.6 s elapsed
+SVD validation: 320/20000 rows, 35.7 s elapsed
+SVD validation: 384/20000 rows, 42.7 s elapsed
+SVD validation: 448/20000 rows, 49.9 s elapsed
+SVD validation: 512/20000 rows, 57.0 s elapsed
+SVD validation: 576/20000 rows, 64.1 s elapsed
+SVD validation: 640/20000 rows, 71.2 s elapsed
+SVD validation: 704/20000 rows, 78.4 s elapsed
+SVD validation: 768/20000 rows, 85.4 s elapsed
+SVD validation: 832/20000 rows, 92.6 s elapsed
+SVD validation: 896/20000 rows, 99.7 s elapsed
+SVD validation: 960/20000 rows, 106.8 s elapsed
+SVD validation: 1024/20000 rows, 113.8 s elapsed
+SVD validation: 1088/20000 rows, 121.0 s elapsed
+SVD validation: 1152/20000 rows, 128.0 s elapsed
+SVD validation: 1216/20000 rows, 135.2 s elapsed
+SVD validation: 1280/20000 rows, 142.3 s elapsed
+SVD validation: 1344/20000 rows, 149.4 s elapsed
+SVD validation: 1408/20000 rows, 156.5 s elapsed
+SVD validation: 1472/20000 rows, 163.6 s elapsed
+SVD validation: 1536/20000 rows, 170.6 s elapsed
+SVD validation: 1600/20000 rows, 177.8 s elapsed
+SVD validation: 1664/20000 rows, 184.8 s elapsed
+SVD validation: 1728/20000 rows, 192.0 s elapsed
+SVD validation: 1792/20000 rows, 199.0 s elapsed
+SVD validation: 1856/20000 rows, 206.1 s elapsed
+SVD validation: 1920/20000 rows, 213.2 s elapsed
+SVD validation: 1984/20000 rows, 220.3 s elapsed
+SVD validation: 2048/20000 rows, 227.4 s elapsed
+SVD validation: 2112/20000 rows, 234.6 s elapsed
+SVD validation: 2176/20000 rows, 241.6 s elapsed
+SVD validation: 2240/20000 rows, 248.8 s elapsed
+SVD validation: 2304/20000 rows, 255.8 s elapsed
+SVD validation: 2368/20000 rows, 262.9 s elapsed
+SVD validation: 2432/20000 rows, 270.0 s elapsed
+SVD validation: 2496/20000 rows, 277.1 s elapsed
+SVD validation: 2560/20000 rows, 284.1 s elapsed
+SVD validation: 2624/20000 rows, 291.3 s elapsed
+SVD validation: 2688/20000 rows, 298.3 s elapsed
+SVD validation: 2752/20000 rows, 305.5 s elapsed
+SVD validation: 2816/20000 rows, 312.6 s elapsed
+SVD validation: 2880/20000 rows, 319.7 s elapsed
+SVD validation: 2944/20000 rows, 326.8 s elapsed
+SVD validation: 3008/20000 rows, 333.9 s elapsed
+SVD validation: 3072/20000 rows, 341.0 s elapsed
+SVD validation: 3136/20000 rows, 348.1 s elapsed
+SVD validation: 3200/20000 rows, 355.2 s elapsed
+SVD validation: 3264/20000 rows, 362.3 s elapsed
+SVD validation: 3328/20000 rows, 369.4 s elapsed
+SVD validation: 3392/20000 rows, 376.5 s elapsed
+SVD validation: 3456/20000 rows, 383.6 s elapsed
+SVD validation: 3520/20000 rows, 390.7 s elapsed
+SVD validation: 3584/20000 rows, 397.8 s elapsed
+SVD validation: 3648/20000 rows, 404.9 s elapsed
+SVD validation: 3712/20000 rows, 412.0 s elapsed
+SVD validation: 3776/20000 rows, 419.2 s elapsed
+SVD validation: 3840/20000 rows, 426.2 s elapsed
+SVD validation: 3904/20000 rows, 433.2 s elapsed
+SVD validation: 3968/20000 rows, 440.1 s elapsed
+SVD validation: 4032/20000 rows, 447.0 s elapsed
+SVD validation: 4096/20000 rows, 453.9 s elapsed
+SVD validation: 4160/20000 rows, 460.8 s elapsed
+SVD validation: 4224/20000 rows, 467.6 s elapsed
+SVD validation: 4288/20000 rows, 474.6 s elapsed
+SVD validation: 4352/20000 rows, 481.4 s elapsed
+SVD validation: 4416/20000 rows, 488.3 s elapsed
+SVD validation: 4480/20000 rows, 495.2 s elapsed
+SVD validation: 4544/20000 rows, 502.1 s elapsed
+SVD validation: 4608/20000 rows, 509.0 s elapsed
+SVD validation: 4672/20000 rows, 516.0 s elapsed
+SVD validation: 4736/20000 rows, 522.8 s elapsed
+SVD validation: 4800/20000 rows, 529.8 s elapsed
+SVD validation: 4864/20000 rows, 536.7 s elapsed
+SVD validation: 4928/20000 rows, 543.6 s elapsed
+SVD validation: 4992/20000 rows, 550.5 s elapsed
+SVD validation: 5056/20000 rows, 557.4 s elapsed
+SVD validation: 5120/20000 rows, 564.3 s elapsed
+SVD validation: 5184/20000 rows, 571.2 s elapsed
+SVD validation: 5248/20000 rows, 578.0 s elapsed
+SVD validation: 5312/20000 rows, 585.0 s elapsed
+SVD validation: 5376/20000 rows, 591.8 s elapsed
+SVD validation: 5440/20000 rows, 598.8 s elapsed
+SVD validation: 5504/20000 rows, 605.6 s elapsed
+SVD validation: 5568/20000 rows, 612.5 s elapsed
+SVD validation: 5632/20000 rows, 619.3 s elapsed
+SVD validation: 5696/20000 rows, 626.2 s elapsed
+SVD validation: 5760/20000 rows, 633.0 s elapsed
+SVD validation: 5824/20000 rows, 639.9 s elapsed
+SVD validation: 5888/20000 rows, 646.7 s elapsed
+SVD validation: 5952/20000 rows, 653.6 s elapsed
+SVD validation: 6016/20000 rows, 660.4 s elapsed
+SVD validation: 6080/20000 rows, 667.2 s elapsed
+SVD validation: 6144/20000 rows, 674.0 s elapsed
+SVD validation: 6208/20000 rows, 680.9 s elapsed
+SVD validation: 6272/20000 rows, 687.7 s elapsed
+SVD validation: 6336/20000 rows, 694.6 s elapsed
+SVD validation: 6400/20000 rows, 701.4 s elapsed
+SVD validation: 6464/20000 rows, 708.3 s elapsed
+SVD validation: 6528/20000 rows, 715.1 s elapsed
+SVD validation: 6592/20000 rows, 722.0 s elapsed
+SVD validation: 6656/20000 rows, 728.8 s elapsed
+SVD validation: 6720/20000 rows, 735.7 s elapsed
+SVD validation: 6784/20000 rows, 742.5 s elapsed
+SVD validation: 6848/20000 rows, 749.4 s elapsed
+SVD validation: 6912/20000 rows, 756.3 s elapsed
+SVD validation: 6976/20000 rows, 763.1 s elapsed
+SVD validation: 7040/20000 rows, 769.9 s elapsed
+SVD validation: 7104/20000 rows, 776.8 s elapsed
+SVD validation: 7168/20000 rows, 783.6 s elapsed
+SVD validation: 7232/20000 rows, 790.5 s elapsed
+SVD validation: 7296/20000 rows, 797.3 s elapsed
+SVD validation: 7360/20000 rows, 804.2 s elapsed
+SVD validation: 7424/20000 rows, 811.0 s elapsed
+SVD validation: 7488/20000 rows, 817.9 s elapsed
+SVD validation: 7552/20000 rows, 824.7 s elapsed
+SVD validation: 7616/20000 rows, 831.6 s elapsed
+SVD validation: 7680/20000 rows, 838.4 s elapsed
+SVD validation: 7744/20000 rows, 845.3 s elapsed
+SVD validation: 7808/20000 rows, 852.1 s elapsed
+SVD validation: 7872/20000 rows, 859.1 s elapsed
+SVD validation: 7936/20000 rows, 865.9 s elapsed
+SVD validation: 8000/20000 rows, 872.8 s elapsed
+SVD validation: 8064/20000 rows, 879.6 s elapsed
+SVD validation: 8128/20000 rows, 886.5 s elapsed
+SVD validation: 8192/20000 rows, 893.3 s elapsed
+SVD validation: 8256/20000 rows, 900.2 s elapsed
+SVD validation: 8320/20000 rows, 907.0 s elapsed
+SVD validation: 8384/20000 rows, 913.9 s elapsed
+SVD validation: 8448/20000 rows, 920.7 s elapsed
+SVD validation: 8512/20000 rows, 927.6 s elapsed
+SVD validation: 8576/20000 rows, 934.4 s elapsed
+SVD validation: 8640/20000 rows, 941.3 s elapsed
+SVD validation: 8704/20000 rows, 948.1 s elapsed
+SVD validation: 8768/20000 rows, 955.0 s elapsed
+SVD validation: 8832/20000 rows, 961.8 s elapsed
+SVD validation: 8896/20000 rows, 968.7 s elapsed
+SVD validation: 8960/20000 rows, 975.5 s elapsed
+SVD validation: 9024/20000 rows, 982.4 s elapsed
+SVD validation: 9088/20000 rows, 989.2 s elapsed
+SVD validation: 9152/20000 rows, 996.1 s elapsed
+SVD validation: 9216/20000 rows, 1002.9 s elapsed
+SVD validation: 9280/20000 rows, 1009.9 s elapsed
+SVD validation: 9344/20000 rows, 1016.7 s elapsed
+SVD validation: 9408/20000 rows, 1023.6 s elapsed
+SVD validation: 9472/20000 rows, 1030.4 s elapsed
+SVD validation: 9536/20000 rows, 1037.3 s elapsed
+SVD validation: 9600/20000 rows, 1044.1 s elapsed
+SVD validation: 9664/20000 rows, 1051.0 s elapsed
+SVD validation: 9728/20000 rows, 1057.8 s elapsed
+SVD validation: 9792/20000 rows, 1064.6 s elapsed
+SVD validation: 9856/20000 rows, 1071.5 s elapsed
+SVD validation: 9920/20000 rows, 1078.4 s elapsed
+SVD validation: 9984/20000 rows, 1085.1 s elapsed
+SVD validation: 10048/20000 rows, 1092.1 s elapsed
+SVD validation: 10112/20000 rows, 1098.9 s elapsed
+SVD validation: 10176/20000 rows, 1105.8 s elapsed
+SVD validation: 10240/20000 rows, 1112.6 s elapsed
+SVD validation: 10304/20000 rows, 1119.5 s elapsed
+SVD validation: 10368/20000 rows, 1126.3 s elapsed
+SVD validation: 10432/20000 rows, 1133.2 s elapsed
+SVD validation: 10496/20000 rows, 1140.1 s elapsed
+SVD validation: 10560/20000 rows, 1147.0 s elapsed
+SVD validation: 10624/20000 rows, 1153.8 s elapsed
+SVD validation: 10688/20000 rows, 1160.7 s elapsed
+SVD validation: 10752/20000 rows, 1167.5 s elapsed
+SVD validation: 10816/20000 rows, 1174.5 s elapsed
+SVD validation: 10880/20000 rows, 1181.3 s elapsed
+SVD validation: 10944/20000 rows, 1188.3 s elapsed
+SVD validation: 11008/20000 rows, 1195.1 s elapsed
+SVD validation: 11072/20000 rows, 1202.0 s elapsed
+SVD validation: 11136/20000 rows, 1208.8 s elapsed
+SVD validation: 11200/20000 rows, 1215.7 s elapsed
+SVD validation: 11264/20000 rows, 1222.5 s elapsed
+SVD validation: 11328/20000 rows, 1229.4 s elapsed
+SVD validation: 11392/20000 rows, 1236.3 s elapsed
+SVD validation: 11456/20000 rows, 1243.2 s elapsed
+SVD validation: 11520/20000 rows, 1250.0 s elapsed
+SVD validation: 11584/20000 rows, 1256.9 s elapsed
+SVD validation: 11648/20000 rows, 1263.7 s elapsed
+SVD validation: 11712/20000 rows, 1270.6 s elapsed
+SVD validation: 11776/20000 rows, 1277.4 s elapsed
+SVD validation: 11840/20000 rows, 1284.4 s elapsed
+SVD validation: 11904/20000 rows, 1291.2 s elapsed
+SVD validation: 11968/20000 rows, 1298.0 s elapsed
+SVD validation: 12032/20000 rows, 1304.8 s elapsed
+SVD validation: 12096/20000 rows, 1311.7 s elapsed
+SVD validation: 12160/20000 rows, 1318.5 s elapsed
+SVD validation: 12224/20000 rows, 1325.4 s elapsed
+SVD validation: 12288/20000 rows, 1332.2 s elapsed
+SVD validation: 12352/20000 rows, 1339.1 s elapsed
+SVD validation: 12416/20000 rows, 1345.9 s elapsed
+SVD validation: 12480/20000 rows, 1352.8 s elapsed
+SVD validation: 12544/20000 rows, 1359.6 s elapsed
+SVD validation: 12608/20000 rows, 1366.5 s elapsed
+SVD validation: 12672/20000 rows, 1373.4 s elapsed
+SVD validation: 12736/20000 rows, 1380.2 s elapsed
+SVD validation: 12800/20000 rows, 1387.1 s elapsed
+SVD validation: 12864/20000 rows, 1394.0 s elapsed
+SVD validation: 12928/20000 rows, 1400.8 s elapsed
+SVD validation: 12992/20000 rows, 1407.8 s elapsed
+SVD validation: 13056/20000 rows, 1414.6 s elapsed
+SVD validation: 13120/20000 rows, 1421.6 s elapsed
+SVD validation: 13184/20000 rows, 1428.4 s elapsed
+SVD validation: 13248/20000 rows, 1435.3 s elapsed
+SVD validation: 13312/20000 rows, 1442.1 s elapsed
+SVD validation: 13376/20000 rows, 1449.1 s elapsed
+SVD validation: 13440/20000 rows, 1455.9 s elapsed
+SVD validation: 13504/20000 rows, 1462.8 s elapsed
+SVD validation: 13568/20000 rows, 1469.7 s elapsed
+SVD validation: 13632/20000 rows, 1476.6 s elapsed
+SVD validation: 13696/20000 rows, 1483.4 s elapsed
+SVD validation: 13760/20000 rows, 1490.3 s elapsed
+SVD validation: 13824/20000 rows, 1497.1 s elapsed
+SVD validation: 13888/20000 rows, 1504.0 s elapsed
+SVD validation: 13952/20000 rows, 1510.8 s elapsed
+SVD validation: 14016/20000 rows, 1517.8 s elapsed
+SVD validation: 14080/20000 rows, 1524.6 s elapsed
+SVD validation: 14144/20000 rows, 1531.5 s elapsed
+SVD validation: 14208/20000 rows, 1538.3 s elapsed
+SVD validation: 14272/20000 rows, 1545.2 s elapsed
+SVD validation: 14336/20000 rows, 1551.9 s elapsed
+SVD validation: 14400/20000 rows, 1558.9 s elapsed
+SVD validation: 14464/20000 rows, 1565.7 s elapsed
+SVD validation: 14528/20000 rows, 1572.5 s elapsed
+SVD validation: 14592/20000 rows, 1579.3 s elapsed
+SVD validation: 14656/20000 rows, 1586.2 s elapsed
+SVD validation: 14720/20000 rows, 1593.0 s elapsed
+SVD validation: 14784/20000 rows, 1599.9 s elapsed
+SVD validation: 14848/20000 rows, 1606.7 s elapsed
+SVD validation: 14912/20000 rows, 1613.6 s elapsed
+SVD validation: 14976/20000 rows, 1620.4 s elapsed
+SVD validation: 15040/20000 rows, 1627.3 s elapsed
+SVD validation: 15104/20000 rows, 1634.1 s elapsed
+SVD validation: 15168/20000 rows, 1641.0 s elapsed
+SVD validation: 15232/20000 rows, 1647.8 s elapsed
+SVD validation: 15296/20000 rows, 1654.7 s elapsed
+SVD validation: 15360/20000 rows, 1661.5 s elapsed
+SVD validation: 15424/20000 rows, 1668.4 s elapsed
+SVD validation: 15488/20000 rows, 1675.2 s elapsed
+SVD validation: 15552/20000 rows, 1682.1 s elapsed
+SVD validation: 15616/20000 rows, 1689.0 s elapsed
+SVD validation: 15680/20000 rows, 1695.9 s elapsed
+SVD validation: 15744/20000 rows, 1702.7 s elapsed
+SVD validation: 15808/20000 rows, 1709.6 s elapsed
+SVD validation: 15872/20000 rows, 1716.4 s elapsed
+SVD validation: 15936/20000 rows, 1723.3 s elapsed
+SVD validation: 16000/20000 rows, 1730.1 s elapsed
+SVD validation: 16064/20000 rows, 1737.0 s elapsed
+SVD validation: 16128/20000 rows, 1743.8 s elapsed
+SVD validation: 16192/20000 rows, 1750.7 s elapsed
+SVD validation: 16256/20000 rows, 1757.5 s elapsed
+SVD validation: 16320/20000 rows, 1764.3 s elapsed
+SVD validation: 16384/20000 rows, 1771.1 s elapsed
+SVD validation: 16448/20000 rows, 1778.1 s elapsed
+SVD validation: 16512/20000 rows, 1784.9 s elapsed
+SVD validation: 16576/20000 rows, 1791.8 s elapsed
+SVD validation: 16640/20000 rows, 1798.6 s elapsed
+SVD validation: 16704/20000 rows, 1805.4 s elapsed
+SVD validation: 16768/20000 rows, 1812.2 s elapsed
+SVD validation: 16832/20000 rows, 1819.1 s elapsed
+SVD validation: 16896/20000 rows, 1825.9 s elapsed
+SVD validation: 16960/20000 rows, 1832.8 s elapsed
+SVD validation: 17024/20000 rows, 1839.6 s elapsed
+SVD validation: 17088/20000 rows, 1846.6 s elapsed
+SVD validation: 17152/20000 rows, 1853.4 s elapsed
+SVD validation: 17216/20000 rows, 1860.3 s elapsed
+SVD validation: 17280/20000 rows, 1867.1 s elapsed
+SVD validation: 17344/20000 rows, 1874.0 s elapsed
+SVD validation: 17408/20000 rows, 1880.8 s elapsed
+SVD validation: 17472/20000 rows, 1887.8 s elapsed
+SVD validation: 17536/20000 rows, 1894.6 s elapsed
+SVD validation: 17600/20000 rows, 1901.4 s elapsed
+SVD validation: 17664/20000 rows, 1908.3 s elapsed
+SVD validation: 17728/20000 rows, 1915.2 s elapsed
+SVD validation: 17792/20000 rows, 1922.1 s elapsed
+SVD validation: 17856/20000 rows, 1929.0 s elapsed
+SVD validation: 17920/20000 rows, 1935.8 s elapsed
+SVD validation: 17984/20000 rows, 1942.8 s elapsed
+SVD validation: 18048/20000 rows, 1949.6 s elapsed
+SVD validation: 18112/20000 rows, 1956.5 s elapsed
+SVD validation: 18176/20000 rows, 1963.3 s elapsed
+SVD validation: 18240/20000 rows, 1970.3 s elapsed
+SVD validation: 18304/20000 rows, 1977.1 s elapsed
+SVD validation: 18368/20000 rows, 1984.0 s elapsed
+SVD validation: 18432/20000 rows, 1990.9 s elapsed
+SVD validation: 18496/20000 rows, 1997.8 s elapsed
+SVD validation: 18560/20000 rows, 2004.7 s elapsed
+SVD validation: 18624/20000 rows, 2011.6 s elapsed
+SVD validation: 18688/20000 rows, 2018.5 s elapsed
+SVD validation: 18752/20000 rows, 2025.4 s elapsed
+SVD validation: 18816/20000 rows, 2032.3 s elapsed
+SVD validation: 18880/20000 rows, 2039.2 s elapsed
+SVD validation: 18944/20000 rows, 2046.0 s elapsed
+SVD validation: 19008/20000 rows, 2052.9 s elapsed
+SVD validation: 19072/20000 rows, 2059.8 s elapsed
+SVD validation: 19136/20000 rows, 2066.7 s elapsed
+SVD validation: 19200/20000 rows, 2073.5 s elapsed
+SVD validation: 19264/20000 rows, 2080.4 s elapsed
+SVD validation: 19328/20000 rows, 2087.3 s elapsed
+SVD validation: 19392/20000 rows, 2094.2 s elapsed
+SVD validation: 19456/20000 rows, 2101.0 s elapsed
+SVD validation: 19520/20000 rows, 2107.9 s elapsed
+SVD validation: 19584/20000 rows, 2114.7 s elapsed
+SVD validation: 19648/20000 rows, 2121.6 s elapsed
+SVD validation: 19712/20000 rows, 2128.4 s elapsed
+SVD validation: 19776/20000 rows, 2135.3 s elapsed
+SVD validation: 19840/20000 rows, 2142.1 s elapsed
+SVD validation: 19904/20000 rows, 2149.0 s elapsed
+SVD validation: 19968/20000 rows, 2155.9 s elapsed
+SVD validation: 20000/20000 rows, 2159.0 s elapsed
+n = 50
+  Mean mismatch = 0.43424798289584204
+  Standard deviation = 0.24008098178626175
+  Max mismatch = 0.9972682644447687
+  Median mismatch = 0.347226937773286
+  Percentiles:
+    99    -> 0.991067175127233
+    99.9  -> 0.9953925209386421
+    99.99 -> 0.9970737061942021
+n = 100
+  Mean mismatch = 0.2691071425544752
+  Standard deviation = 0.19871958398193967
+  Max mismatch = 0.9942918400505046
+  Median mismatch = 0.19301000860010514
+  Percentiles:
+    99    -> 0.9778523426148211
+    99.9  -> 0.9905197480734285
+    99.99 -> 0.9938128762622025
+n = 150
+  Mean mismatch = 0.1846076700815805
+  Standard deviation = 0.16004319475411208
+  Max mismatch = 0.9908998840170613
+  Median mismatch = 0.12209132797414352
+  Percentiles:
+    99    -> 0.8961828849779345
+    99.9  -> 0.9831868310409017
+    99.99 -> 0.9890759063999952
+n = 200
+  Mean mismatch = 0.1342399761474611
+  Standard deviation = 0.1290745630940071
+  Max mismatch = 0.985520052347362
+  Median mismatch = 0.084593556380133
+  Percentiles:
+    99    -> 0.7113577552797387
+    99.9  -> 0.9615881910717061
+    99.99 -> 0.982804584815425
+n = 250
+  Mean mismatch = 0.10278314189132613
+  Standard deviation = 0.10755307906955033
+  Max mismatch = 0.9735202254529478
+  Median mismatch = 0.06364567133778215
+  Percentiles:
+    99    -> 0.5921649236132559
+    99.9  -> 0.9008813167353159
+    99.99 -> 0.9666275576376702
+n = 300
+  Mean mismatch = 0.0815401749067284
+  Standard deviation = 0.09208324159501076
+  Max mismatch = 0.951463727528889
+  Median mismatch = 0.049952385316757164
+  Percentiles:
+    99    -> 0.5190901467646766
+    99.9  -> 0.8036685124631047
+    99.99 -> 0.9145338264602185
+n = 350
+  Mean mismatch = 0.06670854852878155
+  Standard deviation = 0.08057987132480254
+  Max mismatch = 0.9091512599196133
+  Median mismatch = 0.04061347096141682
+  Percentiles:
+    99    -> 0.46755993064353935
+    99.9  -> 0.7196623557024908
+    99.99 -> 0.8528234917675234
+n = 400
+  Mean mismatch = 0.055975436108839746
+  Standard deviation = 0.07218731038014747
+  Max mismatch = 0.8907545699234989
+  Median mismatch = 0.033670363613727994
+  Percentiles:
+    99    -> 0.41648802511466326
+    99.9  -> 0.6730640349065996
+    99.99 -> 0.8324621039852189
+n = 450
+  Mean mismatch = 0.04758271319680291
+  Standard deviation = 0.06493089830142976
+  Max mismatch = 0.8830866612210985
+  Median mismatch = 0.028404100009115363
+  Percentiles:
+    99    -> 0.3778999792981786
+    99.9  -> 0.6204621699044113
+    99.99 -> 0.7869374151569063
+n = 500
+  Mean mismatch = 0.041121071091384
+  Standard deviation = 0.05962878232270169
+  Max mismatch = 0.8674187566184484
+  Median mismatch = 0.024172058859542656
+  Percentiles:
+    99    -> 0.34434416833651055
+    99.9  -> 0.5944314276663962
+    99.99 -> 0.7661437855822064
+n = 550
+  Mean mismatch = 0.035941704615845456
+  Standard deviation = 0.05582889526154371
+  Max mismatch = 0.8483988196565436
+  Median mismatch = 0.02058411420529538
+  Percentiles:
+    99    -> 0.3187667053979383
+    99.9  -> 0.568319542582963
+    99.99 -> 0.7562181874009449
+n = 600
+  Mean mismatch = 0.03158237132579508
+  Standard deviation = 0.05227323508345095
+  Max mismatch = 0.8155803882993389
+  Median mismatch = 0.017562210984583326
+  Percentiles:
+    99    -> 0.29699603121610185
+    99.9  -> 0.5470655022478174
+    99.99 -> 0.7537609875157714
+n = 650
+  Mean mismatch = 0.027931040580984313
+  Standard deviation = 0.04951162267783271
+  Max mismatch = 0.8076758881183753
+  Median mismatch = 0.01497420829835977
+  Percentiles:
+    99    -> 0.27896693716130744
+    99.9  -> 0.5335389403854527
+    99.99 -> 0.7073396495687798
+n = 700
+  Mean mismatch = 0.024722390242287978
+  Standard deviation = 0.04701890214151101
+  Max mismatch = 0.7968058435823581
+  Median mismatch = 0.012706861248487467
+  Percentiles:
+    99    -> 0.2618470225587659
+    99.9  -> 0.5092743357527483
+    99.99 -> 0.7042191554936567
+n = 750
+  Mean mismatch = 0.021834716175924973
+  Standard deviation = 0.04436383658088032
+  Max mismatch = 0.7651150532936849
+  Median mismatch = 0.01082034860809944
+  Percentiles:
+    99    -> 0.24379542084745823
+    99.9  -> 0.5017265561238051
+    99.99 -> 0.7015543583217141
+n = 800
+  Mean mismatch = 0.019316428328274807
+  Standard deviation = 0.0420219658303544
+  Max mismatch = 0.736505851614418
+  Median mismatch = 0.00921322496713528
+  Percentiles:
+    99    -> 0.23050832018223755
+    99.9  -> 0.4874083679248693
+    99.99 -> 0.6938229817685633
+n = 850
+  Mean mismatch = 0.016941645113558116
+  Standard deviation = 0.039062761796376515
+  Max mismatch = 0.7300997240489802
+  Median mismatch = 0.007898343731178814
+  Percentiles:
+    99    -> 0.21305669933108845
+    99.9  -> 0.4675633118166331
+    99.99 -> 0.6480170305450453
+n = 900
+  Mean mismatch = 0.014849454760309383
+  Standard deviation = 0.03649498667658813
+  Max mismatch = 0.7198920003332512
+  Median mismatch = 0.006814454104199341
+  Percentiles:
+    99    -> 0.1985180054310083
+    99.9  -> 0.45016351123576437
+    99.99 -> 0.5818931094149826
+n = 950
+  Mean mismatch = 0.012990653177073883
+  Standard deviation = 0.03371876235855267
+  Max mismatch = 0.6695617444688985
+  Median mismatch = 0.005894684436808517
+  Percentiles:
+    99    -> 0.17808864036802668
+    99.9  -> 0.43230300834680574
+    99.99 -> 0.5529916852728083
+n = 1000
+  Mean mismatch = 0.011363089169122821
+  Standard deviation = 0.03123568638254259
+  Max mismatch = 0.6450719596522494
+  Median mismatch = 0.0050805548487494745
+  Percentiles:
+    99    -> 0.15488094874074945
+    99.9  -> 0.40755141426350716
+    99.99 -> 0.5210821607002245
+n = 1050
+  Mean mismatch = 0.00993805508413176
+  Standard deviation = 0.028947658316687077
+  Max mismatch = 0.6333024536927719
+  Median mismatch = 0.004359569580680012
+  Percentiles:
+    99    -> 0.13878134880342205
+    99.9  -> 0.3978136365765756
+    99.99 -> 0.49141970359763876
+n = 1100
+  Mean mismatch = 0.00866408618736436
+  Standard deviation = 0.026697653877146146
+  Max mismatch = 0.6166308950929917
+  Median mismatch = 0.003734683364204461
+  Percentiles:
+    99    -> 0.1269267000879591
+    99.9  -> 0.37534373588890857
+    99.99 -> 0.4765045187108293
+n = 1150
+  Mean mismatch = 0.007562613237228585
+  Standard deviation = 0.024553319546610282
+  Max mismatch = 0.5994488480230593
+  Median mismatch = 0.0031876146586608534
+  Percentiles:
+    99    -> 0.10994528382610189
+    99.9  -> 0.3529959417327833
+    99.99 -> 0.46322394393955346
+n = 1200
+  Mean mismatch = 0.00658603609117015
+  Standard deviation = 0.022708267509665675
+  Max mismatch = 0.5922779351775965
+  Median mismatch = 0.0026859403007934435
+  Percentiles:
+    99    -> 0.09643781067914221
+    99.9  -> 0.31923363960030754
+    99.99 -> 0.4568841669370077
+n = 1250
+  Mean mismatch = 0.005711178613394495
+  Standard deviation = 0.02076967189112056
+  Max mismatch = 0.5833680668843074
+  Median mismatch = 0.002249910530886412
+  Percentiles:
+    99    -> 0.08114774870372257
+    99.9  -> 0.3028337209128443
+    99.99 -> 0.4549000003267356
+n = 1300
+  Mean mismatch = 0.004981270395065239
+  Standard deviation = 0.019257014273558283
+  Max mismatch = 0.5776837702532609
+  Median mismatch = 0.0018778977686624287
+  Percentiles:
+    99    -> 0.07308226231381215
+    99.9  -> 0.2914571259035687
+    99.99 -> 0.4530051764529886
+n = 1350
+  Mean mismatch = 0.0043207849016718425
+  Standard deviation = 0.017778393750695384
+  Max mismatch = 0.5682457295803459
+  Median mismatch = 0.0015606211591995267
+  Percentiles:
+    99    -> 0.06306563469583214
+    99.9  -> 0.28949044907402605
+    99.99 -> 0.44983017734241826
+n = 1400
+  Mean mismatch = 0.0037711114125999257
+  Standard deviation = 0.01660595400259068
+  Max mismatch = 0.5588912027082932
+  Median mismatch = 0.001281351355234106
+  Percentiles:
+    99    -> 0.05382765526432183
+    99.9  -> 0.2643710480802754
+    99.99 -> 0.44749875563178015
+n = 1450
+  Mean mismatch = 0.0032889703672998854
+  Standard deviation = 0.015420022214315376
+  Max mismatch = 0.5465301919292842
+  Median mismatch = 0.001046287220466069
+  Percentiles:
+    99    -> 0.04617337342204028
+    99.9  -> 0.2399172093875747
+    99.99 -> 0.4444725991257484
+n = 1500
+  Mean mismatch = 0.002871338728168466
+  Standard deviation = 0.01432440496348928
+  Max mismatch = 0.5398473344811306
+  Median mismatch = 0.0008605260114577518
+  Percentiles:
+    99    -> 0.04060645186453584
+    99.9  -> 0.22426733464638807
+    99.99 -> 0.4414642462264011
+n = 1550
+  Mean mismatch = 0.002496738749004597
+  Standard deviation = 0.01320140492615649
+  Max mismatch = 0.5332973908436324
+  Median mismatch = 0.0007027806225066158
+  Percentiles:
+    99    -> 0.03346698658376123
+    99.9  -> 0.20344676787347762
+    99.99 -> 0.4381463149312962
+n = 1600
+  Mean mismatch = 0.0021701101361389806
+  Standard deviation = 0.01209506728526725
+  Max mismatch = 0.5247347504399384
+  Median mismatch = 0.0005718175963639327
+  Percentiles:
+    99    -> 0.027683573939319122
+    99.9  -> 0.18281387913289782
+    99.99 -> 0.41629752266631115
+n = 1650
+  Mean mismatch = 0.0018807835790023858
+  Standard deviation = 0.010963854608893047
+  Max mismatch = 0.5024307137621659
+  Median mismatch = 0.0004654114522649744
+  Percentiles:
+    99    -> 0.02236315993850809
+    99.9  -> 0.17152703687505752
+    99.99 -> 0.3681749306333224
+n = 1700
+  Mean mismatch = 0.001628604797981085
+  Standard deviation = 0.009977396616740863
+  Max mismatch = 0.48537401052157503
+  Median mismatch = 0.0003744368806525844
+  Percentiles:
+    99    -> 0.018075226859978363
+    99.9  -> 0.1526665828904333
+    99.99 -> 0.3396537881453673
+n = 1750
+  Mean mismatch = 0.001409624898293567
+  Standard deviation = 0.009061884392641812
+  Max mismatch = 0.4721504647214251
+  Median mismatch = 0.00030104420077736727
+  Percentiles:
+    99    -> 0.015044397531181286
+    99.9  -> 0.1388749406925795
+    99.99 -> 0.31748561932454517
+n = 1800
+  Mean mismatch = 0.0012206431471180007
+  Standard deviation = 0.008316994558422924
+  Max mismatch = 0.4627942316958109
+  Median mismatch = 0.00023838147646221275
+  Percentiles:
+    99    -> 0.011947132681742797
+    99.9  -> 0.12310570964805789
+    99.99 -> 0.29550569971421603
+n = 1850
+  Mean mismatch = 0.0010579096360618142
+  Standard deviation = 0.007514191503121279
+  Max mismatch = 0.4331940952900192
+  Median mismatch = 0.00018596648317820152
+  Percentiles:
+    99    -> 0.009167980292174157
+    99.9  -> 0.10260017999893141
+    99.99 -> 0.25726203744886766
+n = 1900
+  Mean mismatch = 0.0009128476813184888
+  Standard deviation = 0.006795053806936021
+  Max mismatch = 0.4068580016047102
+  Median mismatch = 0.00014603178723315846
+  Percentiles:
+    99    -> 0.006822387982044246
+    99.9  -> 0.0905706515381566
+    99.99 -> 0.22613380080087644
+n = 1950
+  Mean mismatch = 0.000790950288651624
+  Standard deviation = 0.006105354759722778
+  Max mismatch = 0.3722324488020726
+  Median mismatch = 0.00011565459333873207
+  Percentiles:
+    99    -> 0.00555341625578797
+    99.9  -> 0.07822551516731763
+    99.99 -> 0.20685510507872926
+n = 2000
+  Mean mismatch = 0.0006823302490514239
+  Standard deviation = 0.005492487352913055
+  Max mismatch = 0.34960609686771305
+  Median mismatch = 9.086606820563059e-05
+  Percentiles:
+    99    -> 0.0045945440068599205
+    99.9  -> 0.06924954943589884
+    99.99 -> 0.19387673659991636
+n = 2050
+  Mean mismatch = 0.0005927227328629801
+  Standard deviation = 0.004939006467710942
+  Max mismatch = 0.3221980804017198
+  Median mismatch = 7.06956436681283e-05
+  Percentiles:
+    99    -> 0.0038271059156159562
+    99.9  -> 0.05780199321425433
+    99.99 -> 0.18006758039981255
+n = 2100
+  Mean mismatch = 0.0005095911193250712
+  Standard deviation = 0.0043574393794354495
+  Max mismatch = 0.29412434565849754
+  Median mismatch = 5.507437067103771e-05
+  Percentiles:
+    99    -> 0.003142993209243613
+    99.9  -> 0.047222573212966766
+    99.99 -> 0.1701642774227097
+n = 2150
+  Mean mismatch = 0.0004372065031106924
+  Standard deviation = 0.003851719542490689
+  Max mismatch = 0.2727958132757675
+  Median mismatch = 4.297113393020302e-05
+  Percentiles:
+    99    -> 0.0026906289837088132
+    99.9  -> 0.03881177950062054
+    99.99 -> 0.15748713528489827
+n = 2200
+  Mean mismatch = 0.0003745020129674917
+  Standard deviation = 0.0033576496213318712
+  Max mismatch = 0.24045724188935813
+  Median mismatch = 3.364791903487374e-05
+  Percentiles:
+    99    -> 0.0023819941718808807
+    99.9  -> 0.03302303824321246
+    99.99 -> 0.1381128038725451
+n = 2250
+  Mean mismatch = 0.0003214448374198531
+  Standard deviation = 0.002953179592719858
+  Max mismatch = 0.22150584856233946
+  Median mismatch = 2.591084822506362e-05
+  Percentiles:
+    99    -> 0.002115035354574174
+    99.9  -> 0.02839199485397559
+    99.99 -> 0.12002068879971087
+n = 2300
+  Mean mismatch = 0.0002724520841809581
+  Standard deviation = 0.0025213725237886076
+  Max mismatch = 0.19463139981424982
+  Median mismatch = 2.038287249922499e-05
+  Percentiles:
+    99    -> 0.0019357282985153267
+    99.9  -> 0.02276951329106835
+    99.99 -> 0.11118387393300888
+n = 2350
+  Mean mismatch = 0.00023374159576944193
+  Standard deviation = 0.0021864949188692686
+  Max mismatch = 0.16436038772227857
+  Median mismatch = 1.562927331411057e-05
+  Percentiles:
+    99    -> 0.0017369040399453318
+    99.9  -> 0.01966127203610932
+    99.99 -> 0.10512405556857933
+n = 2400
+  Mean mismatch = 0.00019995243981102984
+  Standard deviation = 0.001876828432071042
+  Max mismatch = 0.1426304967656431
+  Median mismatch = 1.2011189503224884e-05
+  Percentiles:
+    99    -> 0.0015601328740898874
+    99.9  -> 0.014666203086814215
+    99.99 -> 0.09413552746992254
+n = 2450
+  Mean mismatch = 0.00017259615405912926
+  Standard deviation = 0.0016435241732208137
+  Max mismatch = 0.12095368354335057
+  Median mismatch = 9.380745833342807e-06
+  Percentiles:
+    99    -> 0.0014240042434318276
+    99.9  -> 0.01217480515716262
+    99.99 -> 0.08420940348331667
+n = 2500
+  Mean mismatch = 0.00014949762786111513
+  Standard deviation = 0.0014894472680341956
+  Max mismatch = 0.10904270037392605
+  Median mismatch = 7.237706988072468e-06
+  Percentiles:
+    99    -> 0.0012896508702172735
+    99.9  -> 0.010314756011486709
+    99.99 -> 0.07952713599318084
+n = 2550
+  Mean mismatch = 0.0001283402393996613
+  Standard deviation = 0.0013062811678442392
+  Max mismatch = 0.09366246344930385
+  Median mismatch = 5.696242918518113e-06
+  Percentiles:
+    99    -> 0.0011569678859521077
+    99.9  -> 0.007341068288165514
+    99.99 -> 0.06957802399222278
+n = 2600
+  Mean mismatch = 0.0001114505308848893
+  Standard deviation = 0.0011635676677092396
+  Max mismatch = 0.09036465606274668
+  Median mismatch = 4.5115879323542885e-06
+  Percentiles:
+    99    -> 0.0010647615311678478
+    99.9  -> 0.006846882235572803
+    99.99 -> 0.06416325956661598
+n = 2650
+  Mean mismatch = 9.744592455656979e-05
+  Standard deviation = 0.0010601668366681603
+  Max mismatch = 0.08836595284361837
+  Median mismatch = 3.5576721823527002e-06
+  Percentiles:
+    99    -> 0.0009717842403687367
+    99.9  -> 0.005639365988341087
+    99.99 -> 0.06019299680638407
+n = 2700
+  Mean mismatch = 8.403059756132679e-05
+  Standard deviation = 0.0009158296777665245
+  Max mismatch = 0.08445125930940989
+  Median mismatch = 2.8461641917720826e-06
+  Percentiles:
+    99    -> 0.0008863518160284556
+    99.9  -> 0.0033965844195917865
+    99.99 -> 0.05059366222594786
+n = 2750
+  Mean mismatch = 7.260399430687509e-05
+  Standard deviation = 0.0007957078319751424
+  Max mismatch = 0.08054162264177278
+  Median mismatch = 2.2829211457908727e-06
+  Percentiles:
+    99    -> 0.0008104767821488885
+    99.9  -> 0.0027438757530146045
+    99.99 -> 0.03072837718959628
+n = 2800
+  Mean mismatch = 6.289909404056697e-05
+  Standard deviation = 0.0007161568252838688
+  Max mismatch = 0.07888985942656424
+  Median mismatch = 1.8554442008378302e-06
+  Percentiles:
+    99    -> 0.0007345980373813077
+    99.9  -> 0.002448523043830603
+    99.99 -> 0.027006978385812293
+n = 2850
+  Mean mismatch = 5.548212184477517e-05
+  Standard deviation = 0.0006764323137955945
+  Max mismatch = 0.07716928578039206
+  Median mismatch = 1.5233957261773234e-06
+  Percentiles:
+    99    -> 0.0006533586489674822
+    99.9  -> 0.0022071499453426035
+    99.99 -> 0.026573925319049816
+n = 2900
+  Mean mismatch = 4.842431812610143e-05
+  Standard deviation = 0.0006107971911986619
+  Max mismatch = 0.07123279005402738
+  Median mismatch = 1.2640312117562225e-06
+  Percentiles:
+    99    -> 0.0005922683704617452
+    99.9  -> 0.0018763027001235382
+    99.99 -> 0.02430453711701844
+n = 2950
+  Mean mismatch = 4.229258625137435e-05
+  Standard deviation = 0.0005560106346167855
+  Max mismatch = 0.06613674975719608
+  Median mismatch = 1.0563123253870543e-06
+  Percentiles:
+    99    -> 0.0005290999730012279
+    99.9  -> 0.0017307855141901322
+    99.99 -> 0.020134691800467938
+n = 3000
+  Mean mismatch = 3.703511782607178e-05
+  Standard deviation = 0.0005147825623147015
+  Max mismatch = 0.06239891485445015
+  Median mismatch = 8.969441325779037e-07
+  Percentiles:
+    99    -> 0.0004780771267920147
+    99.9  -> 0.0016569506353026993
+    99.99 -> 0.017369595666371543
+...H1: validation took 2159.2 s.
+Saving dataset to /gpfs1/scratch/371/vsc37106/GW_separation/data/embedding_svd/narrow_time/af84c33441bc6be48f3bb78629fc409bf6856ca55bb708dec9fdaecc7a506305/svd_H1.hdf5.831aa8692b62499da6625a43d8250570.tmp
+...L1: validating SVD
+SVD validation: 64/20000 rows, 7.1 s elapsed
+SVD validation: 128/20000 rows, 13.9 s elapsed
+SVD validation: 192/20000 rows, 20.7 s elapsed
+SVD validation: 256/20000 rows, 27.5 s elapsed
+SVD validation: 320/20000 rows, 34.4 s elapsed
+SVD validation: 384/20000 rows, 41.2 s elapsed
+SVD validation: 448/20000 rows, 48.0 s elapsed
+SVD validation: 512/20000 rows, 54.7 s elapsed
+SVD validation: 576/20000 rows, 61.5 s elapsed
+SVD validation: 640/20000 rows, 68.3 s elapsed
+SVD validation: 704/20000 rows, 75.1 s elapsed
+SVD validation: 768/20000 rows, 81.9 s elapsed
+SVD validation: 832/20000 rows, 88.7 s elapsed
+SVD validation: 896/20000 rows, 95.5 s elapsed
+SVD validation: 960/20000 rows, 102.3 s elapsed
+SVD validation: 1024/20000 rows, 109.1 s elapsed
+SVD validation: 1088/20000 rows, 115.9 s elapsed
+SVD validation: 1152/20000 rows, 122.7 s elapsed
+SVD validation: 1216/20000 rows, 129.5 s elapsed
+SVD validation: 1280/20000 rows, 136.3 s elapsed
+SVD validation: 1344/20000 rows, 143.1 s elapsed
+SVD validation: 1408/20000 rows, 149.8 s elapsed
+SVD validation: 1472/20000 rows, 156.6 s elapsed
+SVD validation: 1536/20000 rows, 163.4 s elapsed
+SVD validation: 1600/20000 rows, 170.3 s elapsed
+SVD validation: 1664/20000 rows, 177.1 s elapsed
+SVD validation: 1728/20000 rows, 183.8 s elapsed
+SVD validation: 1792/20000 rows, 190.6 s elapsed
+SVD validation: 1856/20000 rows, 197.4 s elapsed
+SVD validation: 1920/20000 rows, 204.3 s elapsed
+SVD validation: 1984/20000 rows, 211.0 s elapsed
+SVD validation: 2048/20000 rows, 217.8 s elapsed
+SVD validation: 2112/20000 rows, 224.6 s elapsed
+SVD validation: 2176/20000 rows, 231.5 s elapsed
+SVD validation: 2240/20000 rows, 238.2 s elapsed
+SVD validation: 2304/20000 rows, 245.0 s elapsed
+SVD validation: 2368/20000 rows, 251.8 s elapsed
+SVD validation: 2432/20000 rows, 258.6 s elapsed
+SVD validation: 2496/20000 rows, 265.4 s elapsed
+SVD validation: 2560/20000 rows, 272.2 s elapsed
+SVD validation: 2624/20000 rows, 279.0 s elapsed
+SVD validation: 2688/20000 rows, 285.8 s elapsed
+SVD validation: 2752/20000 rows, 292.6 s elapsed
+SVD validation: 2816/20000 rows, 299.4 s elapsed
+SVD validation: 2880/20000 rows, 306.2 s elapsed
+SVD validation: 2944/20000 rows, 313.0 s elapsed
+SVD validation: 3008/20000 rows, 319.8 s elapsed
+SVD validation: 3072/20000 rows, 326.6 s elapsed
+SVD validation: 3136/20000 rows, 333.4 s elapsed
+SVD validation: 3200/20000 rows, 340.2 s elapsed
+SVD validation: 3264/20000 rows, 347.1 s elapsed
+SVD validation: 3328/20000 rows, 353.9 s elapsed
+SVD validation: 3392/20000 rows, 360.7 s elapsed
+SVD validation: 3456/20000 rows, 367.5 s elapsed
+SVD validation: 3520/20000 rows, 374.3 s elapsed
+SVD validation: 3584/20000 rows, 381.1 s elapsed
+SVD validation: 3648/20000 rows, 388.0 s elapsed
+SVD validation: 3712/20000 rows, 394.8 s elapsed
+SVD validation: 3776/20000 rows, 401.6 s elapsed
+SVD validation: 3840/20000 rows, 408.4 s elapsed
+SVD validation: 3904/20000 rows, 415.2 s elapsed
+SVD validation: 3968/20000 rows, 422.0 s elapsed
+SVD validation: 4032/20000 rows, 428.8 s elapsed
+SVD validation: 4096/20000 rows, 435.7 s elapsed
+SVD validation: 4160/20000 rows, 442.5 s elapsed
+SVD validation: 4224/20000 rows, 449.3 s elapsed
+SVD validation: 4288/20000 rows, 456.1 s elapsed
+SVD validation: 4352/20000 rows, 462.9 s elapsed
+SVD validation: 4416/20000 rows, 469.7 s elapsed
+SVD validation: 4480/20000 rows, 476.5 s elapsed
+SVD validation: 4544/20000 rows, 483.4 s elapsed
+SVD validation: 4608/20000 rows, 490.1 s elapsed
+SVD validation: 4672/20000 rows, 496.9 s elapsed
+SVD validation: 4736/20000 rows, 503.7 s elapsed
+SVD validation: 4800/20000 rows, 510.6 s elapsed
+SVD validation: 4864/20000 rows, 517.3 s elapsed
+SVD validation: 4928/20000 rows, 524.2 s elapsed
+SVD validation: 4992/20000 rows, 531.0 s elapsed
+SVD validation: 5056/20000 rows, 537.8 s elapsed
+SVD validation: 5120/20000 rows, 544.5 s elapsed
+SVD validation: 5184/20000 rows, 551.4 s elapsed
+SVD validation: 5248/20000 rows, 558.3 s elapsed
+SVD validation: 5312/20000 rows, 565.1 s elapsed
+SVD validation: 5376/20000 rows, 572.0 s elapsed
+SVD validation: 5440/20000 rows, 578.9 s elapsed
+SVD validation: 5504/20000 rows, 585.7 s elapsed
+SVD validation: 5568/20000 rows, 592.6 s elapsed
+SVD validation: 5632/20000 rows, 599.4 s elapsed
+SVD validation: 5696/20000 rows, 606.3 s elapsed
+SVD validation: 5760/20000 rows, 613.2 s elapsed
+SVD validation: 5824/20000 rows, 620.1 s elapsed
+SVD validation: 5888/20000 rows, 626.9 s elapsed
+SVD validation: 5952/20000 rows, 633.8 s elapsed
+SVD validation: 6016/20000 rows, 640.6 s elapsed
+SVD validation: 6080/20000 rows, 647.4 s elapsed
+SVD validation: 6144/20000 rows, 654.2 s elapsed
+SVD validation: 6208/20000 rows, 661.0 s elapsed
+SVD validation: 6272/20000 rows, 667.8 s elapsed
+SVD validation: 6336/20000 rows, 674.6 s elapsed
+SVD validation: 6400/20000 rows, 681.4 s elapsed
+SVD validation: 6464/20000 rows, 688.3 s elapsed
+SVD validation: 6528/20000 rows, 695.0 s elapsed
+SVD validation: 6592/20000 rows, 701.8 s elapsed
+SVD validation: 6656/20000 rows, 708.6 s elapsed
+SVD validation: 6720/20000 rows, 715.4 s elapsed
+SVD validation: 6784/20000 rows, 722.3 s elapsed
+SVD validation: 6848/20000 rows, 729.1 s elapsed
+SVD validation: 6912/20000 rows, 735.9 s elapsed
+SVD validation: 6976/20000 rows, 742.7 s elapsed
+SVD validation: 7040/20000 rows, 749.5 s elapsed
+SVD validation: 7104/20000 rows, 756.3 s elapsed
+SVD validation: 7168/20000 rows, 763.1 s elapsed
+SVD validation: 7232/20000 rows, 769.9 s elapsed
+SVD validation: 7296/20000 rows, 776.8 s elapsed
+SVD validation: 7360/20000 rows, 783.6 s elapsed
+SVD validation: 7424/20000 rows, 790.4 s elapsed
+SVD validation: 7488/20000 rows, 797.3 s elapsed
+SVD validation: 7552/20000 rows, 804.1 s elapsed
+SVD validation: 7616/20000 rows, 810.9 s elapsed
+SVD validation: 7680/20000 rows, 817.7 s elapsed
+SVD validation: 7744/20000 rows, 824.5 s elapsed
+SVD validation: 7808/20000 rows, 831.2 s elapsed
+SVD validation: 7872/20000 rows, 838.1 s elapsed
+SVD validation: 7936/20000 rows, 844.9 s elapsed
+SVD validation: 8000/20000 rows, 851.7 s elapsed
+SVD validation: 8064/20000 rows, 858.5 s elapsed
+SVD validation: 8128/20000 rows, 865.3 s elapsed
+SVD validation: 8192/20000 rows, 872.1 s elapsed
+SVD validation: 8256/20000 rows, 878.9 s elapsed
+SVD validation: 8320/20000 rows, 885.7 s elapsed
+SVD validation: 8384/20000 rows, 892.5 s elapsed
+SVD validation: 8448/20000 rows, 899.4 s elapsed
+SVD validation: 8512/20000 rows, 906.2 s elapsed
+SVD validation: 8576/20000 rows, 913.0 s elapsed
+SVD validation: 8640/20000 rows, 919.8 s elapsed
+SVD validation: 8704/20000 rows, 926.6 s elapsed
+SVD validation: 8768/20000 rows, 933.5 s elapsed
+SVD validation: 8832/20000 rows, 940.4 s elapsed
+SVD validation: 8896/20000 rows, 947.2 s elapsed
+SVD validation: 8960/20000 rows, 954.0 s elapsed
+SVD validation: 9024/20000 rows, 960.9 s elapsed
+SVD validation: 9088/20000 rows, 967.8 s elapsed
+SVD validation: 9152/20000 rows, 974.7 s elapsed
+SVD validation: 9216/20000 rows, 981.5 s elapsed
+SVD validation: 9280/20000 rows, 988.3 s elapsed
+SVD validation: 9344/20000 rows, 995.1 s elapsed
+SVD validation: 9408/20000 rows, 1001.9 s elapsed
+SVD validation: 9472/20000 rows, 1008.7 s elapsed
+SVD validation: 9536/20000 rows, 1015.5 s elapsed
+SVD validation: 9600/20000 rows, 1022.3 s elapsed
+SVD validation: 9664/20000 rows, 1029.1 s elapsed
+SVD validation: 9728/20000 rows, 1035.9 s elapsed
+SVD validation: 9792/20000 rows, 1042.7 s elapsed
+SVD validation: 9856/20000 rows, 1049.6 s elapsed
+SVD validation: 9920/20000 rows, 1056.4 s elapsed
+SVD validation: 9984/20000 rows, 1063.2 s elapsed
+SVD validation: 10048/20000 rows, 1070.0 s elapsed
+SVD validation: 10112/20000 rows, 1076.8 s elapsed
+SVD validation: 10176/20000 rows, 1083.6 s elapsed
+SVD validation: 10240/20000 rows, 1090.4 s elapsed
+SVD validation: 10304/20000 rows, 1097.2 s elapsed
+SVD validation: 10368/20000 rows, 1104.0 s elapsed
+SVD validation: 10432/20000 rows, 1110.8 s elapsed
+SVD validation: 10496/20000 rows, 1117.6 s elapsed
+SVD validation: 10560/20000 rows, 1124.4 s elapsed
+SVD validation: 10624/20000 rows, 1131.3 s elapsed
+SVD validation: 10688/20000 rows, 1138.1 s elapsed
+SVD validation: 10752/20000 rows, 1144.9 s elapsed
+SVD validation: 10816/20000 rows, 1151.7 s elapsed
+SVD validation: 10880/20000 rows, 1158.5 s elapsed
+SVD validation: 10944/20000 rows, 1165.3 s elapsed
+SVD validation: 11008/20000 rows, 1172.1 s elapsed
+SVD validation: 11072/20000 rows, 1178.9 s elapsed
+SVD validation: 11136/20000 rows, 1185.7 s elapsed
+SVD validation: 11200/20000 rows, 1192.5 s elapsed
+SVD validation: 11264/20000 rows, 1199.4 s elapsed
+SVD validation: 11328/20000 rows, 1206.2 s elapsed
+SVD validation: 11392/20000 rows, 1212.9 s elapsed
+SVD validation: 11456/20000 rows, 1219.7 s elapsed
+SVD validation: 11520/20000 rows, 1226.6 s elapsed
+SVD validation: 11584/20000 rows, 1233.3 s elapsed
+SVD validation: 11648/20000 rows, 1240.1 s elapsed
+SVD validation: 11712/20000 rows, 1247.0 s elapsed
+SVD validation: 11776/20000 rows, 1253.7 s elapsed
+SVD validation: 11840/20000 rows, 1260.6 s elapsed
+SVD validation: 11904/20000 rows, 1267.4 s elapsed
+SVD validation: 11968/20000 rows, 1274.2 s elapsed
+SVD validation: 12032/20000 rows, 1281.0 s elapsed
+SVD validation: 12096/20000 rows, 1287.8 s elapsed
+SVD validation: 12160/20000 rows, 1294.6 s elapsed
+SVD validation: 12224/20000 rows, 1301.4 s elapsed
+SVD validation: 12288/20000 rows, 1308.2 s elapsed
+SVD validation: 12352/20000 rows, 1315.0 s elapsed
+SVD validation: 12416/20000 rows, 1321.8 s elapsed
+SVD validation: 12480/20000 rows, 1328.6 s elapsed
+SVD validation: 12544/20000 rows, 1335.4 s elapsed
+SVD validation: 12608/20000 rows, 1342.2 s elapsed
+SVD validation: 12672/20000 rows, 1349.0 s elapsed
+SVD validation: 12736/20000 rows, 1355.9 s elapsed
+SVD validation: 12800/20000 rows, 1362.8 s elapsed
+SVD validation: 12864/20000 rows, 1369.7 s elapsed
+SVD validation: 12928/20000 rows, 1376.5 s elapsed
+SVD validation: 12992/20000 rows, 1383.4 s elapsed
+SVD validation: 13056/20000 rows, 1390.3 s elapsed
+SVD validation: 13120/20000 rows, 1397.2 s elapsed
+SVD validation: 13184/20000 rows, 1404.0 s elapsed
+SVD validation: 13248/20000 rows, 1410.9 s elapsed
+SVD validation: 13312/20000 rows, 1417.8 s elapsed
+SVD validation: 13376/20000 rows, 1424.6 s elapsed
+SVD validation: 13440/20000 rows, 1431.5 s elapsed
+SVD validation: 13504/20000 rows, 1438.4 s elapsed
+SVD validation: 13568/20000 rows, 1445.2 s elapsed
+SVD validation: 13632/20000 rows, 1452.0 s elapsed
+SVD validation: 13696/20000 rows, 1458.9 s elapsed
+SVD validation: 13760/20000 rows, 1465.8 s elapsed
+SVD validation: 13824/20000 rows, 1472.6 s elapsed
+SVD validation: 13888/20000 rows, 1479.4 s elapsed
+SVD validation: 13952/20000 rows, 1486.3 s elapsed
+SVD validation: 14016/20000 rows, 1493.1 s elapsed
+SVD validation: 14080/20000 rows, 1500.0 s elapsed
+SVD validation: 14144/20000 rows, 1506.8 s elapsed
+SVD validation: 14208/20000 rows, 1513.7 s elapsed
+SVD validation: 14272/20000 rows, 1520.6 s elapsed
+SVD validation: 14336/20000 rows, 1527.4 s elapsed
+SVD validation: 14400/20000 rows, 1534.3 s elapsed
+SVD validation: 14464/20000 rows, 1541.1 s elapsed
+SVD validation: 14528/20000 rows, 1547.9 s elapsed
+SVD validation: 14592/20000 rows, 1554.8 s elapsed
+SVD validation: 14656/20000 rows, 1561.6 s elapsed
+SVD validation: 14720/20000 rows, 1568.5 s elapsed
+SVD validation: 14784/20000 rows, 1575.3 s elapsed
+SVD validation: 14848/20000 rows, 1582.1 s elapsed
+SVD validation: 14912/20000 rows, 1589.0 s elapsed
+SVD validation: 14976/20000 rows, 1595.8 s elapsed
+SVD validation: 15040/20000 rows, 1602.7 s elapsed
+SVD validation: 15104/20000 rows, 1609.4 s elapsed
+SVD validation: 15168/20000 rows, 1616.3 s elapsed
+SVD validation: 15232/20000 rows, 1623.1 s elapsed
+SVD validation: 15296/20000 rows, 1629.9 s elapsed
+SVD validation: 15360/20000 rows, 1636.7 s elapsed
+SVD validation: 15424/20000 rows, 1643.5 s elapsed
+SVD validation: 15488/20000 rows, 1650.4 s elapsed
+SVD validation: 15552/20000 rows, 1657.2 s elapsed
+SVD validation: 15616/20000 rows, 1664.0 s elapsed
+SVD validation: 15680/20000 rows, 1670.8 s elapsed
+SVD validation: 15744/20000 rows, 1677.6 s elapsed
+SVD validation: 15808/20000 rows, 1684.4 s elapsed
+SVD validation: 15872/20000 rows, 1691.2 s elapsed
+SVD validation: 15936/20000 rows, 1698.0 s elapsed
+SVD validation: 16000/20000 rows, 1704.8 s elapsed
+SVD validation: 16064/20000 rows, 1711.6 s elapsed
+SVD validation: 16128/20000 rows, 1718.4 s elapsed
+SVD validation: 16192/20000 rows, 1725.2 s elapsed
+SVD validation: 16256/20000 rows, 1732.0 s elapsed
+SVD validation: 16320/20000 rows, 1738.8 s elapsed
+SVD validation: 16384/20000 rows, 1745.5 s elapsed
+SVD validation: 16448/20000 rows, 1752.4 s elapsed
+SVD validation: 16512/20000 rows, 1759.2 s elapsed
+SVD validation: 16576/20000 rows, 1766.0 s elapsed
+SVD validation: 16640/20000 rows, 1772.8 s elapsed
+SVD validation: 16704/20000 rows, 1779.6 s elapsed
+SVD validation: 16768/20000 rows, 1786.4 s elapsed
+SVD validation: 16832/20000 rows, 1793.2 s elapsed
+SVD validation: 16896/20000 rows, 1800.0 s elapsed
+SVD validation: 16960/20000 rows, 1806.8 s elapsed
+SVD validation: 17024/20000 rows, 1813.6 s elapsed
+SVD validation: 17088/20000 rows, 1820.4 s elapsed
+SVD validation: 17152/20000 rows, 1827.2 s elapsed
+SVD validation: 17216/20000 rows, 1834.0 s elapsed
+SVD validation: 17280/20000 rows, 1840.8 s elapsed
+SVD validation: 17344/20000 rows, 1847.6 s elapsed
+SVD validation: 17408/20000 rows, 1854.4 s elapsed
+SVD validation: 17472/20000 rows, 1861.2 s elapsed
+SVD validation: 17536/20000 rows, 1868.0 s elapsed
+SVD validation: 17600/20000 rows, 1874.8 s elapsed
+SVD validation: 17664/20000 rows, 1881.6 s elapsed
+SVD validation: 17728/20000 rows, 1888.4 s elapsed
+SVD validation: 17792/20000 rows, 1895.2 s elapsed
+SVD validation: 17856/20000 rows, 1902.1 s elapsed
+SVD validation: 17920/20000 rows, 1908.9 s elapsed
+SVD validation: 17984/20000 rows, 1915.7 s elapsed
+SVD validation: 18048/20000 rows, 1922.5 s elapsed
+SVD validation: 18112/20000 rows, 1929.3 s elapsed
+SVD validation: 18176/20000 rows, 1936.1 s elapsed
+SVD validation: 18240/20000 rows, 1942.9 s elapsed
+SVD validation: 18304/20000 rows, 1949.7 s elapsed
+SVD validation: 18368/20000 rows, 1956.5 s elapsed
+SVD validation: 18432/20000 rows, 1963.3 s elapsed
+SVD validation: 18496/20000 rows, 1970.1 s elapsed
+SVD validation: 18560/20000 rows, 1976.9 s elapsed
+SVD validation: 18624/20000 rows, 1983.7 s elapsed
+SVD validation: 18688/20000 rows, 1990.5 s elapsed
+SVD validation: 18752/20000 rows, 1997.3 s elapsed
+SVD validation: 18816/20000 rows, 2004.1 s elapsed
+SVD validation: 18880/20000 rows, 2010.9 s elapsed
+SVD validation: 18944/20000 rows, 2017.8 s elapsed
+SVD validation: 19008/20000 rows, 2024.6 s elapsed
+SVD validation: 19072/20000 rows, 2031.4 s elapsed
+SVD validation: 19136/20000 rows, 2038.2 s elapsed
+SVD validation: 19200/20000 rows, 2045.0 s elapsed
+SVD validation: 19264/20000 rows, 2051.8 s elapsed
+SVD validation: 19328/20000 rows, 2058.6 s elapsed
+SVD validation: 19392/20000 rows, 2065.4 s elapsed
+SVD validation: 19456/20000 rows, 2072.2 s elapsed
+SVD validation: 19520/20000 rows, 2079.0 s elapsed
+SVD validation: 19584/20000 rows, 2085.8 s elapsed
+SVD validation: 19648/20000 rows, 2092.6 s elapsed
+SVD validation: 19712/20000 rows, 2099.4 s elapsed
+SVD validation: 19776/20000 rows, 2106.2 s elapsed
+SVD validation: 19840/20000 rows, 2113.1 s elapsed
+SVD validation: 19904/20000 rows, 2119.9 s elapsed
+SVD validation: 19968/20000 rows, 2126.8 s elapsed
+SVD validation: 20000/20000 rows, 2130.0 s elapsed
+n = 50
+  Mean mismatch = 0.4326334716125361
+  Standard deviation = 0.23888463418417502
+  Max mismatch = 0.9973220467759061
+  Median mismatch = 0.34590971812707616
+  Percentiles:
+    99    -> 0.9911217792068082
+    99.9  -> 0.9954595638484313
+    99.99 -> 0.9967739194009213
+n = 100
+  Mean mismatch = 0.26807314449668246
+  Standard deviation = 0.1978023423032408
+  Max mismatch = 0.9947312559971548
+  Median mismatch = 0.19312907083116365
+  Percentiles:
+    99    -> 0.9783229765967262
+    99.9  -> 0.9908334303270165
+    99.99 -> 0.993665520026214
+n = 150
+  Mean mismatch = 0.1841469648289542
+  Standard deviation = 0.1596434002955107
+  Max mismatch = 0.992039686730235
+  Median mismatch = 0.12157781818728075
+  Percentiles:
+    99    -> 0.8882752163840499
+    99.9  -> 0.9831978225388729
+    99.99 -> 0.9895711735080341
+n = 200
+  Mean mismatch = 0.13372987023087063
+  Standard deviation = 0.1282500612765394
+  Max mismatch = 0.9838610689178471
+  Median mismatch = 0.08488025554410311
+  Percentiles:
+    99    -> 0.7087130806811816
+    99.9  -> 0.9633009749469595
+    99.99 -> 0.9825028626686281
+n = 250
+  Mean mismatch = 0.10244132876711387
+  Standard deviation = 0.1070259288619803
+  Max mismatch = 0.9763417241620425
+  Median mismatch = 0.0636602472172022
+  Percentiles:
+    99    -> 0.5910784969332428
+    99.9  -> 0.8891662009192237
+    99.99 -> 0.9634898846136991
+n = 300
+  Mean mismatch = 0.08148962297279855
+  Standard deviation = 0.09246572136541978
+  Max mismatch = 0.9714389074165184
+  Median mismatch = 0.04990938691512564
+  Percentiles:
+    99    -> 0.5196019424404271
+    99.9  -> 0.8048618179494523
+    99.99 -> 0.9007067822002464
+n = 350
+  Mean mismatch = 0.06669835817888306
+  Standard deviation = 0.08071417585756471
+  Max mismatch = 0.9517471641832348
+  Median mismatch = 0.04053717503508342
+  Percentiles:
+    99    -> 0.46578825763274123
+    99.9  -> 0.7310481431125015
+    99.99 -> 0.80543511769775
+n = 400
+  Mean mismatch = 0.05570819470756626
+  Standard deviation = 0.07138236603156425
+  Max mismatch = 0.9419204605771203
+  Median mismatch = 0.03365879514743014
+  Percentiles:
+    99    -> 0.41571198714399876
+    99.9  -> 0.6709068117593836
+    99.99 -> 0.7868363785697523
+n = 450
+  Mean mismatch = 0.047517554955948005
+  Standard deviation = 0.06514508491558983
+  Max mismatch = 0.9352848800375521
+  Median mismatch = 0.028353637345793103
+  Percentiles:
+    99    -> 0.38086135736348
+    99.9  -> 0.6271718960839415
+    99.99 -> 0.775950194270594
+n = 500
+  Mean mismatch = 0.04100727374976185
+  Standard deviation = 0.05972571760444121
+  Max mismatch = 0.9120046879568346
+  Median mismatch = 0.02416665617316438
+  Percentiles:
+    99    -> 0.34754181822004504
+    99.9  -> 0.5999757287886375
+    99.99 -> 0.7560637252307134
+n = 550
+  Mean mismatch = 0.03597621427185379
+  Standard deviation = 0.056400461918956334
+  Max mismatch = 0.8869382203602215
+  Median mismatch = 0.020580999505240283
+  Percentiles:
+    99    -> 0.3301025089287091
+    99.9  -> 0.5701238045290415
+    99.99 -> 0.7432442448821699
+n = 600
+  Mean mismatch = 0.03157603653882282
+  Standard deviation = 0.05254843228211364
+  Max mismatch = 0.8214299006421244
+  Median mismatch = 0.01761834141221319
+  Percentiles:
+    99    -> 0.30409912996159766
+    99.9  -> 0.5396380518757425
+    99.99 -> 0.6994770487618207
+n = 650
+  Mean mismatch = 0.02793466476595082
+  Standard deviation = 0.04984171012112614
+  Max mismatch = 0.7346988648625431
+  Median mismatch = 0.015059721024448691
+  Percentiles:
+    99    -> 0.2855542025815145
+    99.9  -> 0.5316660770750282
+    99.99 -> 0.6733646160015077
+n = 700
+  Mean mismatch = 0.024744408934383295
+  Standard deviation = 0.04726082734282183
+  Max mismatch = 0.7172174118469006
+  Median mismatch = 0.012781290378056198
+  Percentiles:
+    99    -> 0.27034737559566197
+    99.9  -> 0.5203649865570064
+    99.99 -> 0.6210529599741071
+n = 750
+  Mean mismatch = 0.021884742891329734
+  Standard deviation = 0.04469944429233642
+  Max mismatch = 0.6880966377585789
+  Median mismatch = 0.010850594196249397
+  Percentiles:
+    99    -> 0.2500833894935195
+    99.9  -> 0.5107454000684691
+    99.99 -> 0.6160529968690271
+n = 800
+  Mean mismatch = 0.019340317613763973
+  Standard deviation = 0.04235461872111882
+  Max mismatch = 0.6841186450994163
+  Median mismatch = 0.00921023137676219
+  Percentiles:
+    99    -> 0.23462985926387103
+    99.9  -> 0.49522324178567606
+    99.99 -> 0.5712532876770772
+n = 850
+  Mean mismatch = 0.01698919129393968
+  Standard deviation = 0.03956029068830806
+  Max mismatch = 0.6772930636572005
+  Median mismatch = 0.00789718643427495
+  Percentiles:
+    99    -> 0.21828789357397466
+    99.9  -> 0.47686608720014595
+    99.99 -> 0.5469239033979122
+n = 900
+  Mean mismatch = 0.0148716235017641
+  Standard deviation = 0.036922540844784885
+  Max mismatch = 0.6555302464885211
+  Median mismatch = 0.0067952286427603315
+  Percentiles:
+    99    -> 0.19834789336502257
+    99.9  -> 0.45456928505966
+    99.99 -> 0.5397031304306348
+n = 950
+  Mean mismatch = 0.01304734387147354
+  Standard deviation = 0.0343612374205298
+  Max mismatch = 0.6332965819204518
+  Median mismatch = 0.005850520431278705
+  Percentiles:
+    99    -> 0.17927788017897278
+    99.9  -> 0.4341610236360952
+    99.99 -> 0.5281302329459354
+n = 1000
+  Mean mismatch = 0.011435460195758623
+  Standard deviation = 0.032109398252664526
+  Max mismatch = 0.6133634557943259
+  Median mismatch = 0.005052054023892971
+  Percentiles:
+    99    -> 0.16169438351168075
+    99.9  -> 0.42271804288884135
+    99.99 -> 0.5159569009272358
+n = 1050
+  Mean mismatch = 0.009979096486672483
+  Standard deviation = 0.029755296175750415
+  Max mismatch = 0.6028093461602713
+  Median mismatch = 0.004349679560197328
+  Percentiles:
+    99    -> 0.14242868701215428
+    99.9  -> 0.3991246044842197
+    99.99 -> 0.502382789173849
+n = 1100
+  Mean mismatch = 0.008735734335456295
+  Standard deviation = 0.02765623299841411
+  Max mismatch = 0.588806779573958
+  Median mismatch = 0.0037049645067728787
+  Percentiles:
+    99    -> 0.1275009597436984
+    99.9  -> 0.38680722492748054
+    99.99 -> 0.48973887718705333
+n = 1150
+  Mean mismatch = 0.007632163328279503
+  Standard deviation = 0.02565681489912323
+  Max mismatch = 0.5752088572444607
+  Median mismatch = 0.0031429994824095364
+  Percentiles:
+    99    -> 0.11307531663857436
+    99.9  -> 0.36960638140760776
+    99.99 -> 0.48445111732615653
+n = 1200
+  Mean mismatch = 0.0066452275833483515
+  Standard deviation = 0.023665201088496016
+  Max mismatch = 0.5625480765629023
+  Median mismatch = 0.00264840971071445
+  Percentiles:
+    99    -> 0.09825513737666389
+    99.9  -> 0.34849753592841726
+    99.99 -> 0.4759489138612995
+n = 1250
+  Mean mismatch = 0.005757374709436758
+  Standard deviation = 0.0216371392629018
+  Max mismatch = 0.55067316628426
+  Median mismatch = 0.002216065785174859
+  Percentiles:
+    99    -> 0.08524403305398826
+    99.9  -> 0.31963468457884253
+    99.99 -> 0.46666890924839255
+n = 1300
+  Mean mismatch = 0.005021360102109602
+  Standard deviation = 0.020035783436267357
+  Max mismatch = 0.5413476935483963
+  Median mismatch = 0.001840865402272296
+  Percentiles:
+    99    -> 0.07512845293667343
+    99.9  -> 0.3159063965082274
+    99.99 -> 0.4613959046028777
+n = 1350
+  Mean mismatch = 0.004352745688543979
+  Standard deviation = 0.018340513686336546
+  Max mismatch = 0.520729919844259
+  Median mismatch = 0.001532802606121264
+  Percentiles:
+    99    -> 0.06218529419883538
+    99.9  -> 0.29941967951014054
+    99.99 -> 0.45575052288369533
+n = 1400
+  Mean mismatch = 0.003786437122149412
+  Standard deviation = 0.01691702898775139
+  Max mismatch = 0.5079862860534926
+  Median mismatch = 0.001259941087577543
+  Percentiles:
+    99    -> 0.05419203782441801
+    99.9  -> 0.27699443413711
+    99.99 -> 0.44857594523770056
+n = 1450
+  Mean mismatch = 0.0032945200990437498
+  Standard deviation = 0.01550960694024305
+  Max mismatch = 0.4848792370420817
+  Median mismatch = 0.0010287858212227885
+  Percentiles:
+    99    -> 0.046884687079206754
+    99.9  -> 0.2481990128622423
+    99.99 -> 0.4401953401322584
+n = 1500
+  Mean mismatch = 0.0028531137156418284
+  Standard deviation = 0.01409817594866181
+  Max mismatch = 0.4697842121108884
+  Median mismatch = 0.0008387925560689458
+  Percentiles:
+    99    -> 0.03964595448823329
+    99.9  -> 0.22954208341722385
+    99.99 -> 0.4321151192612515
+n = 1550
+  Mean mismatch = 0.0024572668514436452
+  Standard deviation = 0.012570135863078766
+  Max mismatch = 0.4533037985370465
+  Median mismatch = 0.0006870788297464459
+  Percentiles:
+    99    -> 0.032384302205833784
+    99.9  -> 0.21176774158803463
+    99.99 -> 0.4103902821068359
+n = 1600
+  Mean mismatch = 0.0021232575084382194
+  Standard deviation = 0.011287136068652746
+  Max mismatch = 0.43262976100399086
+  Median mismatch = 0.0005594051818946233
+  Percentiles:
+    99    -> 0.02779844648522986
+    99.9  -> 0.18745494218809164
+    99.99 -> 0.38216979263180145
+n = 1650
+  Mean mismatch = 0.001830543644140955
+  Standard deviation = 0.01008103746976652
+  Max mismatch = 0.41095436865456714
+  Median mismatch = 0.000456467261744975
+  Percentiles:
+    99    -> 0.023448518607778863
+    99.9  -> 0.16712009358524568
+    99.99 -> 0.33205381998408867
+n = 1700
+  Mean mismatch = 0.001577231191075315
+  Standard deviation = 0.00906414249603882
+  Max mismatch = 0.3983355495470705
+  Median mismatch = 0.00036977766885581964
+  Percentiles:
+    99    -> 0.018487892518142618
+    99.9  -> 0.14010989564345055
+    99.99 -> 0.3166640742383607
+n = 1750
+  Mean mismatch = 0.001365949295830271
+  Standard deviation = 0.008135635138946821
+  Max mismatch = 0.3693016687112436
+  Median mismatch = 0.00029491627671535126
+  Percentiles:
+    99    -> 0.01546174400702577
+    99.9  -> 0.12417986473676115
+    99.99 -> 0.2822572464840573
+n = 1800
+  Mean mismatch = 0.0011738162859502616
+  Standard deviation = 0.007313855706461167
+  Max mismatch = 0.35101658104260636
+  Median mismatch = 0.00023505612244245633
+  Percentiles:
+    99    -> 0.012280266300647219
+    99.9  -> 0.11053157897580493
+    99.99 -> 0.25332441793779875
+n = 1850
+  Mean mismatch = 0.0010185647389451319
+  Standard deviation = 0.00658040413051654
+  Max mismatch = 0.3368673898593798
+  Median mismatch = 0.0001861611740164859
+  Percentiles:
+    99    -> 0.00970773535064937
+    99.9  -> 0.09743919227624283
+    99.99 -> 0.23039444858263147
+n = 1900
+  Mean mismatch = 0.0008755415657334103
+  Standard deviation = 0.0057778522916741406
+  Max mismatch = 0.3136256753890312
+  Median mismatch = 0.00014564698309038615
+  Percentiles:
+    99    -> 0.006685974554554011
+    99.9  -> 0.08857905183776152
+    99.99 -> 0.20619144956766597
+n = 1950
+  Mean mismatch = 0.0007514041866876508
+  Standard deviation = 0.005096001135138656
+  Max mismatch = 0.29064385372627477
+  Median mismatch = 0.00011506514331832696
+  Percentiles:
+    99    -> 0.005215539286362982
+    99.9  -> 0.078940934911951
+    99.99 -> 0.1932858971267214
+n = 2000
+  Mean mismatch = 0.0006431982496752209
+  Standard deviation = 0.004466527018436758
+  Max mismatch = 0.27038731315332
+  Median mismatch = 9.064233678068856e-05
+  Percentiles:
+    99    -> 0.00428897986099269
+    99.9  -> 0.06908091880122674
+    99.99 -> 0.16550662759870471
+n = 2050
+  Mean mismatch = 0.0005570238750231627
+  Standard deviation = 0.004014826804308931
+  Max mismatch = 0.2516424440912878
+  Median mismatch = 7.076003858136337e-05
+  Percentiles:
+    99    -> 0.003729781885599617
+    99.9  -> 0.06182007927710092
+    99.99 -> 0.15626699539741193
+n = 2100
+  Mean mismatch = 0.00047699117555558815
+  Standard deviation = 0.003482057230609059
+  Max mismatch = 0.23122907206809395
+  Median mismatch = 5.5373469073305426e-05
+  Percentiles:
+    99    -> 0.0031796921973046613
+    99.9  -> 0.05526686093997398
+    99.99 -> 0.12853373158849404
+n = 2150
+  Mean mismatch = 0.00041007676781057965
+  Standard deviation = 0.0030636113249106083
+  Max mismatch = 0.2195481033409642
+  Median mismatch = 4.268330952872379e-05
+  Percentiles:
+    99    -> 0.002676406656597896
+    99.9  -> 0.04589034331087603
+    99.99 -> 0.10820868379306342
+n = 2200
+  Mean mismatch = 0.00035341441614849785
+  Standard deviation = 0.0026898610586039086
+  Max mismatch = 0.19740261008758875
+  Median mismatch = 3.297885757630459e-05
+  Percentiles:
+    99    -> 0.002445206715912808
+    99.9  -> 0.039994064757686416
+    99.99 -> 0.10123827430593096
+n = 2250
+  Mean mismatch = 0.0003015058211351269
+  Standard deviation = 0.002302140204514355
+  Max mismatch = 0.17648744128876004
+  Median mismatch = 2.6291042939219356e-05
+  Percentiles:
+    99    -> 0.002174860379918834
+    99.9  -> 0.03264964141927788
+    99.99 -> 0.08771735912414007
+n = 2300
+  Mean mismatch = 0.00025669102997108494
+  Standard deviation = 0.0018935660470514163
+  Max mismatch = 0.1305220431304439
+  Median mismatch = 2.0458222222130562e-05
+  Percentiles:
+    99    -> 0.001947426839825116
+    99.9  -> 0.027218304133270695
+    99.99 -> 0.07890467549746608
+n = 2350
+  Mean mismatch = 0.0002192080158767577
+  Standard deviation = 0.0016191737071511601
+  Max mismatch = 0.11157918916549325
+  Median mismatch = 1.57693776356993e-05
+  Percentiles:
+    99    -> 0.0017741020696412685
+    99.9  -> 0.0205938545160818
+    99.99 -> 0.06898507320691806
+n = 2400
+  Mean mismatch = 0.0001883355735811396
+  Standard deviation = 0.0014155160307841575
+  Max mismatch = 0.10098033725646138
+  Median mismatch = 1.2043621663460069e-05
+  Percentiles:
+    99    -> 0.0015839057052392932
+    99.9  -> 0.017228422068848046
+    99.99 -> 0.05678574512342776
+n = 2450
+  Mean mismatch = 0.00016343131730402497
+  Standard deviation = 0.001267484558266239
+  Max mismatch = 0.09595990432504742
+  Median mismatch = 9.342038563120436e-06
+  Percentiles:
+    99    -> 0.0014256495444853227
+    99.9  -> 0.013549566707009228
+    99.99 -> 0.05320809239204931
+n = 2500
+  Mean mismatch = 0.00013990032512627227
+  Standard deviation = 0.0010537853651815447
+  Max mismatch = 0.07443127040711972
+  Median mismatch = 7.2321020234689115e-06
+  Percentiles:
+    99    -> 0.0012817911577199484
+    99.9  -> 0.010283501178561902
+    99.99 -> 0.05066847976801379
+n = 2550
+  Mean mismatch = 0.00012061034085063041
+  Standard deviation = 0.0009114812479967625
+  Max mismatch = 0.06113828934530963
+  Median mismatch = 5.683624570262946e-06
+  Percentiles:
+    99    -> 0.0011701545644669739
+    99.9  -> 0.008332372666335738
+    99.99 -> 0.04784042254663156
+n = 2600
+  Mean mismatch = 0.00010456965166101186
+  Standard deviation = 0.0008036747723027549
+  Max mismatch = 0.05023442384066246
+  Median mismatch = 4.476929220953441e-06
+  Percentiles:
+    99    -> 0.0010652685967426545
+    99.9  -> 0.006230102372923606
+    99.99 -> 0.04421955854960139
+n = 2650
+  Mean mismatch = 9.102941411307068e-05
+  Standard deviation = 0.0007088729557055555
+  Max mismatch = 0.043335321128938564
+  Median mismatch = 3.486593754209455e-06
+  Percentiles:
+    99    -> 0.0009476407636070708
+    99.9  -> 0.005154898206222171
+    99.99 -> 0.035598854428919684
+n = 2700
+  Mean mismatch = 7.808239545879318e-05
+  Standard deviation = 0.0005768154265159769
+  Max mismatch = 0.03640644980634866
+  Median mismatch = 2.7585796602558332e-06
+  Percentiles:
+    99    -> 0.0008582550819311785
+    99.9  -> 0.0042866258069033355
+    99.99 -> 0.02625343208793227
+n = 2750
+  Mean mismatch = 6.784660409841676e-05
+  Standard deviation = 0.0004944182272308587
+  Max mismatch = 0.030941920893489128
+  Median mismatch = 2.19544406326877e-06
+  Percentiles:
+    99    -> 0.0007721981523593398
+    99.9  -> 0.0032962441855401946
+    99.99 -> 0.02328930382087067
+n = 2800
+  Mean mismatch = 5.888822705749258e-05
+  Standard deviation = 0.00043529442572542987
+  Max mismatch = 0.02879305428426071
+  Median mismatch = 1.7909195376142328e-06
+  Percentiles:
+    99    -> 0.0007026031409042454
+    99.9  -> 0.0024624570666998617
+    99.99 -> 0.02052638017775725
+n = 2850
+  Mean mismatch = 5.097476263551299e-05
+  Standard deviation = 0.00037897686291150196
+  Max mismatch = 0.02586277994747066
+  Median mismatch = 1.4694532040060437e-06
+  Percentiles:
+    99    -> 0.0006353489655832762
+    99.9  -> 0.0019568876481639314
+    99.99 -> 0.017247980916285915
+n = 2900
+  Mean mismatch = 4.467508118273009e-05
+  Standard deviation = 0.00034409857739525925
+  Max mismatch = 0.024507455059464833
+  Median mismatch = 1.223230405855702e-06
+  Percentiles:
+    99    -> 0.0005641587454635708
+    99.9  -> 0.0016104363926663847
+    99.99 -> 0.016971699953148168
+n = 2950
+  Mean mismatch = 3.883622041739247e-05
+  Standard deviation = 0.0003051640385466539
+  Max mismatch = 0.02353241178855392
+  Median mismatch = 1.0271414491724862e-06
+  Percentiles:
+    99    -> 0.0005165661475940556
+    99.9  -> 0.0014728237217706847
+    99.99 -> 0.01631608418421939
+n = 3000
+  Mean mismatch = 3.377039482446256e-05
+  Standard deviation = 0.0002714692483552604
+  Max mismatch = 0.021490350680148484
+  Median mismatch = 8.784143016304924e-07
+  Percentiles:
+    99    -> 0.00046606633232888377
+    99.9  -> 0.0012484058703392804
+    99.99 -> 0.015710297252394118
+...L1: validation took 2130.0 s.
+Saving dataset to /gpfs1/scratch/371/vsc37106/GW_separation/data/embedding_svd/narrow_time/af84c33441bc6be48f3bb78629fc409bf6856ca55bb708dec9fdaecc7a506305/svd_L1.hdf5.bf109548cb01434bad73edb3bf245bea.tmp
+Done
+Truncating SVD matrices below index 640.
+...V matrix shapes:
+      (64897, 3000)
+      (64897, 3000)
+
+
+Loading dataset from /gpfs1/scratch/371/vsc37106/GW_separation/data/embedding_svd/narrow_time/af84c33441bc6be48f3bb78629fc409bf6856ca55bb708dec9fdaecc7a506305/svd_H1.hdf5.
+Reusing H1 basis (validated=True): /gpfs1/scratch/371/vsc37106/GW_separation/data/embedding_svd/narrow_time/af84c33441bc6be48f3bb78629fc409bf6856ca55bb708dec9fdaecc7a506305/svd_H1.hdf5
+Loading dataset from /gpfs1/scratch/371/vsc37106/GW_separation/data/embedding_svd/narrow_time/af84c33441bc6be48f3bb78629fc409bf6856ca55bb708dec9fdaecc7a506305/svd_L1.hdf5.
+Reusing L1 basis (validated=True): /gpfs1/scratch/371/vsc37106/GW_separation/data/embedding_svd/narrow_time/af84c33441bc6be48f3bb78629fc409bf6856ca55bb708dec9fdaecc7a506305/svd_L1.hdf5
+Loading dataset from /gpfs1/scratch/371/vsc37106/GW_separation/data/embedding_svd/narrow_time/af84c33441bc6be48f3bb78629fc409bf6856ca55bb708dec9fdaecc7a506305/svd_H1.hdf5.
+Reusing H1 basis (validated=True): /gpfs1/scratch/371/vsc37106/GW_separation/data/embedding_svd/narrow_time/af84c33441bc6be48f3bb78629fc409bf6856ca55bb708dec9fdaecc7a506305/svd_H1.hdf5
+Loading dataset from /gpfs1/scratch/371/vsc37106/GW_separation/data/embedding_svd/narrow_time/af84c33441bc6be48f3bb78629fc409bf6856ca55bb708dec9fdaecc7a506305/svd_L1.hdf5.
+Reusing L1 basis (validated=True): /gpfs1/scratch/371/vsc37106/GW_separation/data/embedding_svd/narrow_time/af84c33441bc6be48f3bb78629fc409bf6856ca55bb708dec9fdaecc7a506305/svd_L1.hdf5
+Removed initialization examples: 234.39 GiB freed
+Embedding cache ready for GPU training: /gpfs1/scratch/371/vsc37106/GW_separation/data/embedding_svd/narrow_time/af84c33441bc6be48f3bb78629fc409bf6856ca55bb708dec9fdaecc7a506305
+Preparing embedding for /data/leuven/371/vsc37106/GW_separation/configs/training_copula.yml
+Embedding cache: /gpfs1/scratch/371/vsc37106/GW_separation/data/embedding_svd/narrow_time/af84c33441bc6be48f3bb78629fc409bf6856ca55bb708dec9fdaecc7a506305
+Loading dataset from /gpfs1/scratch/371/vsc37106/GW_separation/data/embedding_svd/narrow_time/af84c33441bc6be48f3bb78629fc409bf6856ca55bb708dec9fdaecc7a506305/svd_H1.hdf5.
+Reusing H1 basis (validated=True): /gpfs1/scratch/371/vsc37106/GW_separation/data/embedding_svd/narrow_time/af84c33441bc6be48f3bb78629fc409bf6856ca55bb708dec9fdaecc7a506305/svd_H1.hdf5
+Loading dataset from /gpfs1/scratch/371/vsc37106/GW_separation/data/embedding_svd/narrow_time/af84c33441bc6be48f3bb78629fc409bf6856ca55bb708dec9fdaecc7a506305/svd_L1.hdf5.
+Reusing L1 basis (validated=True): /gpfs1/scratch/371/vsc37106/GW_separation/data/embedding_svd/narrow_time/af84c33441bc6be48f3bb78629fc409bf6856ca55bb708dec9fdaecc7a506305/svd_L1.hdf5
+Loading dataset from /gpfs1/scratch/371/vsc37106/GW_separation/data/embedding_svd/narrow_time/af84c33441bc6be48f3bb78629fc409bf6856ca55bb708dec9fdaecc7a506305/svd_H1.hdf5.
+Reusing H1 basis (validated=True): /gpfs1/scratch/371/vsc37106/GW_separation/data/embedding_svd/narrow_time/af84c33441bc6be48f3bb78629fc409bf6856ca55bb708dec9fdaecc7a506305/svd_H1.hdf5
+Loading dataset from /gpfs1/scratch/371/vsc37106/GW_separation/data/embedding_svd/narrow_time/af84c33441bc6be48f3bb78629fc409bf6856ca55bb708dec9fdaecc7a506305/svd_L1.hdf5.
+Reusing L1 basis (validated=True): /gpfs1/scratch/371/vsc37106/GW_separation/data/embedding_svd/narrow_time/af84c33441bc6be48f3bb78629fc409bf6856ca55bb708dec9fdaecc7a506305/svd_L1.hdf5
+Removed initialization examples: 0.00 GiB freed
+Compatible embedding cache already complete.

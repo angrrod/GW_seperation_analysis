@@ -223,3 +223,14 @@ Output/*
 External/jointRB
 toy_problem/*
 postProcessing/
+Model/best_model.pt
+scripts/EMBEDDING_SVD.md
+.gitignore
+scripts/tests/test_copula_ml_validation.py
+scripts/tests/test_embedding_preparation.py
+scripts/tests/test_joint_run_paths.py
+scripts/tests/test_embedding_preparation.py
+scripts/tests/test_nested_sampling_checks.py
+scripts/tests/test_restricted_prior.py
+scripts/tests/test_embedding_preparation.py
+vector_copula_vi_v2/tests/test_dingo_single_pass.py

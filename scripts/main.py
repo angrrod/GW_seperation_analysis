@@ -5,12 +5,23 @@ import argparse
 from Pipeline import Pipeline_type
 import os
 from scenario.setUpLoggerScenario import setUpLoggerScenario
+from utils.paths import joint_run_directories
 
 ###########################
 ####     Main Loop     ####
 ###########################
 
-def Main(mode: RunMode, pipeline_type,RunDiagnostics = False):
+def Main(mode: RunMode, pipeline_type, RunDiagnostics=False, run_id=None):
+    if pipeline_type == Pipeline_type.JOINT:
+        with joint_run_directories(mode.value, run_id) as (number, log_dir, data_dir):
+            print(f"Joint run {number}: logs={log_dir}, results={data_dir}", flush=True)
+            return _run_main(mode, pipeline_type, RunDiagnostics, log_dir, data_dir)
+    if run_id is not None:
+        raise ValueError("--run-id is only supported for joint_likl")
+    return _run_main(mode, pipeline_type, RunDiagnostics)
+
+
+def _run_main(mode, pipeline_type, RunDiagnostics=False, log_dir=None, out_dir=None):
     #start_from_chekpt only used for continuing when crash,has happend
     """_summary_
     Args:
@@ -23,7 +34,7 @@ def Main(mode: RunMode, pipeline_type,RunDiagnostics = False):
     
     results                    = defaultdict(dict, {mt.code: {} for mt in Pipeline_type}) #used for measuring overlap etc with the joint.S
     
-    scenario,logger,_,data_dir = setUpLoggerScenario()
+    scenario,logger,_,data_dir = setUpLoggerScenario(log_dir=log_dir, out_dir=out_dir)
     
     if pipeline_type is None:
         raise ValueError(f"Unknown method '{pipeline_type}'")
@@ -47,6 +58,10 @@ def Main(mode: RunMode, pipeline_type,RunDiagnostics = False):
 def parse_args():
     parser = argparse.ArgumentParser(
         description="Run GW separation pipeline for one or all methods."
+    )
+    parser.add_argument(
+        "--run-id", type=int, default=None,
+        help="Joint run number: auto-assigned for new runs; required for checkpoint/reuse.",
     )
     parser.add_argument(
         "--run-mode",
@@ -94,4 +109,4 @@ if __name__ == "__main__":
     #TODO: remove
     # mp.set_start_method("spawn", force=True)
     args = parse_args()
-    Main(args.run_mode,args.method)
+    Main(args.run_mode,args.method,run_id=args.run_id)

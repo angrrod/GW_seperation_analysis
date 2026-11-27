@@ -328,19 +328,21 @@ def _empirical_tail_dependence(
 def Main(useJoint = True,onlyCorr = True):
     #build scenario
     scenario,logger,plot_dir,data_dir = setUpLoggerScenario()
-    data_dir = data_dir/ "results_joint_close.hdf5"  #results_joint_close results_joint_final
+    data_dir = data_dir/ "results_joint_close_good_2.hdf5"  #results_joint_close results_joint_final
     results = utils.exctractResults(data_dir,logger)
     
     # parameter_name = 'mass_ratio'#'mass_ratio' #dec luminosity_distance chirp_mass geocent_time phase
     posteriors = results['joint_likl']['posteriors']
+    injection_parameters = scenario.injct_params_waves
     for parameter_name in ['mass_ratio', 'dec', 'luminosity_distance', 'chirp_mass', 'geocent_time', 'phase']:
-        fig_cor = plot_joint_parameter_corner(posteriors = posteriors,parameter = parameter_name,copula_space = None)
+        truths = [injection[parameter_name] for injection in injection_parameters]
+        fig_cor = plot_joint_parameter_corner(posteriors = posteriors,parameter = parameter_name,copula_space = None, truths=truths)
         path_0 = os.path.join(plot_dir, f"_correlation_{parameter_name}.png")
         fig_cor.savefig(path_0, dpi=200)
-        fig_cor_1 = plot_joint_parameter_corner(posteriors = posteriors,parameter = parameter_name,copula_space = "gaussian")
-        path_1 = os.path.join(plot_dir, f"correlation_gauss_{parameter_name}.png")
-        fig_cor_1.savefig(path_1, dpi=200)
-        fig_cor_2 = plot_joint_parameter_corner(posteriors = posteriors,parameter = parameter_name,copula_space = "uniform")
+        # fig_cor_1 = plot_joint_parameter_corner(posteriors = posteriors,parameter = parameter_name,copula_space = "gaussian")
+        # path_1 = os.path.join(plot_dir, f"correlation_gauss_{parameter_name}.png")
+        # fig_cor_1.savefig(path_1, dpi=200)
+        fig_cor_2 = plot_joint_parameter_corner(posteriors = posteriors,parameter = parameter_name,copula_space = "uniform", truths=truths)
         path_2 = os.path.join(plot_dir, f"correlation_uniform_{parameter_name}.png")
         fig_cor_2.savefig(path_2, dpi=200)
     
@@ -375,7 +377,7 @@ def Main(useJoint = True,onlyCorr = True):
             # "ra",
             # "dec"
             ] #,"mass_ratio","luminosity_distance"
-        truths = scenario.prior.GetWaveFormParamsFixed()
+        truths = injection_parameters
         truths = [[d[k] for k in params if k in d] for d in truths]  #get params to be plotted in corner plot
         plotOverlap(params,results,truths,logger,plot_dir)
 
@@ -450,6 +452,9 @@ def plot_joint_parameter_corner(
 
     Parameters
     ----------
+    truths:
+        Physical parameter values in waveform A, waveform B order. In copula
+        plots these are transformed using the corresponding sample marginals.
     copula_space:
         None
             Plot the original physical parameters.
@@ -530,6 +535,19 @@ def plot_joint_parameter_corner(
             rankdata(samples[:, 1], method="average") - 0.5
         ) / n
 
+        if truths is not None:
+            # Match the midrank convention used for the samples, including ties.
+            # Clip outside-support truths to finite plotting coordinates.
+            truths = np.asarray(truths, dtype=float)
+            if truths.shape != (2,):
+                raise ValueError("truths must contain values for waveform A and B.")
+            truths = np.array([
+                (np.count_nonzero(samples[:, i] < value)
+                 + 0.5 * np.count_nonzero(samples[:, i] == value)) / n
+                for i, value in enumerate(truths)
+            ])
+            truths = np.clip(truths, 0.5 / n, 1.0 - 0.5 / n)
+
         if copula_space == "uniform":
 
             samples = np.column_stack(
@@ -540,9 +558,6 @@ def plot_joint_parameter_corner(
                 rf"$\hat F_A({parameter}_A)$",
                 rf"$\hat F_B({parameter}_B)$",
             ]
-
-            # Physical-space truth values no longer apply.
-            truths = None
 
         elif copula_space == "gaussian":
 
@@ -558,7 +573,8 @@ def plot_joint_parameter_corner(
                 rf"$\Phi^{{-1}}(\hat F_B({parameter}_B))$",
             ]
 
-            truths = None
+            if truths is not None:
+                truths = norm.ppf(truths)
 
         else:
             raise ValueError(

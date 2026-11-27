@@ -7,7 +7,7 @@ from dingo.core.posterior_models.vector_copula_Model import CopulaNormalizingFlo
 from torch.utils.data import DataLoader
 from tqdm import tqdm
 import utils
-from setUpLoggerScenario import setUpLoggerScenario
+from scenario.setUpLoggerScenario import setUpLoggerScenario
 from pathlib import Path
 import os
 import pandas as pd
@@ -48,6 +48,50 @@ def get_loss_components(model, theta):
         "copula": copula_nll,
         "joint": joint_nll,
     }
+
+def split_posterior_samples(theta_raw, validation_fraction=0.2, seed=42):
+    """Split paired rows once and fit normalization on training rows only."""
+    if theta_raw.ndim != 2 or len(theta_raw) < 3:
+        raise ValueError("Expected at least three paired posterior rows.")
+    if not 0 < validation_fraction < 1 or not torch.isfinite(theta_raw).all():
+        raise ValueError("Invalid validation fraction or non-finite posterior samples.")
+    generator = torch.Generator().manual_seed(seed)
+    indices = torch.randperm(len(theta_raw), generator=generator)
+    n_validation = max(1, min(len(theta_raw) - 2,
+                              round(len(theta_raw) * validation_fraction)))
+    validation_indices = indices[:n_validation]
+    training_indices = indices[n_validation:]
+    training = theta_raw[training_indices]
+    mean = training.mean(dim=0)
+    std = training.std(dim=0).clamp_min(1e-8)
+    return ((training - mean) / std,
+            (theta_raw[validation_indices] - mean) / std,
+            mean, std, training_indices, validation_indices)
+
+
+@torch.no_grad()
+def evaluate_validation(model, validation_loader, device):
+    """Evaluate sample-weighted NLL without updating gradients or BatchNorm."""
+    modes = [(module, module.training) for module in model.network.modules()]
+    model.network.eval()
+    totals = dict.fromkeys(("marginal", "copula", "joint"), 0.0)
+    n_seen = 0
+    try:
+        for theta in validation_loader:
+            theta = theta.to(device)
+            components = get_loss_components(model, theta)
+            for name, value in components.items():
+                if not torch.isfinite(value):
+                    raise ValueError(f"Non-finite validation {name} NLL.")
+                totals[name] += value.item() * len(theta)
+            n_seen += len(theta)
+        if not n_seen:
+            raise ValueError("Validation loader is empty.")
+        return {name: value / n_seen for name, value in totals.items()}
+    finally:
+        for module, training in modes:
+            module.training = training
+
 
 def configure_training_phase(network, phase: str):
     """
@@ -581,6 +625,8 @@ def train_copula_ML(
     checkpoint_path="postProcessing/copula_ml/copula_ml_best_independent.pt",
     start_from_best=False,
     wandb_run=None,
+    validation_loader=None,
+    checkpoint_metadata=None,
     # Diagnostics after every stage
     diagnostic_training_data=None,
     diagnostic_parameter_names=None,
@@ -632,6 +678,8 @@ def train_copula_ML(
         raise RuntimeError(
             "CUDA training was requested, but CUDA is unavailable."
         )
+    if validation_loader is None:
+        raise ValueError("A held-out validation_loader is required.")
     previous_epochs = 0
     best_loss = float("inf")
 
@@ -769,6 +817,8 @@ def train_copula_ML(
                     device
                 )
 
+            configure_training_phase(model.network, phase)
+
             epoch_start_time = (
                 time.perf_counter()
             )
@@ -884,6 +934,8 @@ def train_copula_ML(
                 epoch_joint / n_seen
             )
 
+            validation = evaluate_validation(model, validation_loader, device)
+            print(f"Validation joint NLL: {validation['joint']:.6f}", flush=True)
             absolute_epoch += 1
 
             losses.append(
@@ -899,9 +951,9 @@ def train_copula_ML(
             # The common checkpoint criterion is always the
             # complete JOINT NLL.
             # -------------------------------------------------
-            if average_joint < best_loss:
+            if validation["joint"] < best_loss:
 
-                best_loss = average_joint
+                best_loss = validation["joint"]
 
                 current_lr = float(
                     optimizer.param_groups[0]["lr"]
@@ -911,6 +963,11 @@ def train_copula_ML(
                     {
                         "model_state_dict":
                             model.network.state_dict(),
+                        "selection_metric": "validation/joint_nll",
+                        "validation_nll": validation,
+                        "train_joint_nll": average_joint,
+                        "preprocessing": checkpoint_metadata,
+                        "is_independent": model.network.is_independent,
 
                         "best_loss":
                             best_loss,
@@ -983,7 +1040,10 @@ def train_copula_ML(
                             average_joint
                         ),
 
-                    "train/best_joint_nll":
+                    "validation/joint_nll": validation["joint"],
+                    "validation/marginal_nll": validation["marginal"],
+                    "validation/copula_nll": validation["copula"],
+                    "validation/best_joint_nll":
                         float(best_loss),
 
                     "train/epoch_seconds":
@@ -1867,22 +1927,15 @@ def initialize_dependent_from_independent(
 
     return checkpoint
 
-#TODO: add validation + early stopping
+# Validation selects checkpoints; epoch budgets remain explicit.
 def main_hdf5():
-    q0_path = Path(
-        "postProcessing/copula_ml/"
-        "copula_ml_best_independent.pt"
-    )
-
-    q1_path = Path(
-        "postProcessing/copula_ml/"
-        "copula_ml_best_copula_only.pt"
-    )
-
-    q2_path = Path(
-        "postProcessing/copula_ml/"
-        "copula_ml_best_joint.pt"
-    )
+    # New output directory per invocation; never initialize from old models.
+    from uuid import uuid4
+    run_id = f"job_{os.environ.get('SLURM_JOB_ID', 'local')}_{uuid4().hex[:8]}"
+    checkpoint_dir = utils.get_postprocessing_dir() / "copula_ml" / run_id
+    q0_path = checkpoint_dir / "copula_ml_best_independent.pt"
+    q1_path = checkpoint_dir / "copula_ml_best_copula_only.pt"
+    q2_path = checkpoint_dir / "copula_ml_best_joint.pt"
     # phases = [
     #     "marginal",
     #     "copula",
@@ -1966,7 +2019,7 @@ def main_hdf5():
     n_epochs = [5000]
     lr       = [1e-3]
     lr_min   = [1e-6]
-    start_from_best = True
+    start_from_best = False
 
     # ---------------------------------------------------------
     # Change 11: select CUDA and fail if no GPU is available.
@@ -2000,7 +2053,7 @@ def main_hdf5():
     ) = setUpLoggerScenario()
 
     data_dir = (
-        data_dir / "results_joint_final.hdf5"
+        data_dir / "results_joint_close_good.hdf5"
     )
 
     results = utils.exctractResults(
@@ -2087,16 +2140,23 @@ def main_hdf5():
         result_ml.to_numpy(dtype=np.float32)
     )
     
-    theta_mean = theta_raw.mean(dim=0)
-    theta_std = theta_raw.std(dim=0)
+    (theta, validation_theta, theta_mean, theta_std,
+     training_indices, validation_indices) = split_posterior_samples(theta_raw)
+    preprocessing = {
+        "parameter_names": list(result_ml.columns),
+        "mean": theta_mean, "std": theta_std,
+        "training_indices": training_indices,
+        "validation_indices": validation_indices,
+        "split_seed": 42, "validation_fraction": 0.2,
+        "data_source": str(data_dir),
+    }
+    validation_loader = DataLoader(
+        validation_theta, batch_size=batch_size, shuffle=False,
+        pin_memory=True, num_workers=0,
+    )
+    print(f"Fresh run: {run_id}; training={len(theta)}, "
+          f"validation={len(validation_theta)}; checkpoints={checkpoint_dir}")
 
-    # Safety against an accidentally constant parameter
-    theta_std = torch.clamp(theta_std, min=1e-8)
-
-    theta = (
-        theta_raw - theta_mean
-    ) / theta_std
-    
     train_loader = DataLoader(
         theta,
         batch_size=batch_size,
@@ -2112,7 +2172,7 @@ def main_hdf5():
         theta_dim=30,
         block_dims=[15, 15],
         p=16,
-        is_independent=False,
+        is_independent=True,
     )
 
     model = CopulaNormalizingFlowModel(
@@ -2123,11 +2183,6 @@ def main_hdf5():
     # Defensive explicit transfer of all registered parameters
     # and buffers.
     model.network.to(device)
-    q0_checkpoint = initialize_dependent_from_independent(
-        model=model,
-        independent_checkpoint_path=q0_path,
-        device=device,
-    )
     # ---------------------------------------------------------
     # Change 15: initialize W&B after data and model settings
     # have been resolved.
@@ -2161,15 +2216,27 @@ def main_hdf5():
     # and pass both device and run into train_copula_ML().
     # ---------------------------------------------------------
     try:
+        losses_independent = train_copula_ML(
+            model=model, train_loader=train_loader,
+            validation_loader=validation_loader,
+            checkpoint_metadata=preprocessing,
+            phases=["marginal"], n_epochs=[5000],
+            lr=[2e-3], lr_min=[1e-5], device=device,
+            checkpoint_path=q0_path, start_from_best=False, wandb_run=run,
+        )
+        # Reuse only the marginal weights fitted during this invocation.
+        model.network.is_independent = False
         losses_copula  = train_copula_ML(
             model=model,
             train_loader=train_loader,
+            validation_loader=validation_loader,
+            checkpoint_metadata=preprocessing,
 
 
             phases=["copula"],
             n_epochs=[5000],
-            lr=[1e-3],
-            lr_min=[1e-6],
+            lr=[2e-3],
+            lr_min=[1e-5],
 
             device=device,
             checkpoint_path=q1_path,
@@ -2198,11 +2265,13 @@ def main_hdf5():
         losses_joint = train_copula_ML(
             model=model,
             train_loader=train_loader,
+            validation_loader=validation_loader,
+            checkpoint_metadata=preprocessing,
 
             phases=["joint"],
             n_epochs=[20000],
-            lr=[1e-4],
-            lr_min=[1e-6],
+            lr=[1e-3],
+            lr_min=[1e-5],
 
             device=device,
 

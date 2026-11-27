@@ -9,7 +9,7 @@
 #SBATCH --cpus-per-task=24
 # Use Mindwell's default host memory: 8000 MiB/core (192000 MiB for 24 cores).
 
-#SBATCH --time=3:30:00
+#SBATCH --time=48:00:00
 #SBATCH --output=HPC_output_logs/TestJob_%j.out
 #SBATCH --error=HPC_output_logs/TestJob_%j.err
 
@@ -24,6 +24,10 @@ conda activate "$VSC_DATA/GW_separation/GW_env"
 
 # First run scripts/prepare_embedding_svd.sh with matching configs on Mindwell.
 # GPU initialization loads its completed cache from utils/paths.py's scratch path.
+export GW_EMBEDDING_SVD_NAME="${GW_EMBEDDING_SVD_NAME-narrow_time}"
+# Explicitly reuse the completed narrow-time basis with the larger waveform bank.
+# Set this to an empty string to require an exact preparation-recipe match.
+export GW_EMBEDDING_SVD_SIGNATURE="${GW_EMBEDDING_SVD_SIGNATURE-af84c33441bc6be48f3bb78629fc409bf6856ca55bb708dec9fdaecc7a506305}"
 
 #lower than cpu per tasks
 export GW_INP_DIR="$VSC_DATA/GW_separation"

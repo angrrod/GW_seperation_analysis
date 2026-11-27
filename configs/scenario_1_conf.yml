@@ -6,12 +6,16 @@ scenario:
   scenarioId: "test_correlation_lower" #test_correlation_lower" #used for storing the PSD/noise strain  
 
 prior_controls:
-  restrict_prior: false
+  restrict_prior: True
   restriction_str: 0.5
-  use_deltas: false
+  use_deltas: False
+
+relative_binning:
+  delta: 0.01  # Phase tolerance for frequency bins; smaller values give finer binning.
 
 dynesty:
-  nlive: 20000
+  nlive: 10000
   dlogz: 0.1
   sample: rslice
+  slices: 100  # Slice updates per replacement; null uses Dynesty's default (3 + ndim).
   bound: multi

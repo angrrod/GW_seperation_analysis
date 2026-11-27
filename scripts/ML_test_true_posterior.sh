@@ -1,8 +1,8 @@
 #!/bin/bash
 #SBATCH --job-name=ML_test
 #SBATCH --account=lp_biolearning
-#SBATCH --clusters=genius            # <-- run on wice
-#SBATCH --partition=gpu_v100 
+#SBATCH --clusters=wice
+#SBATCH --partition=gpu_a100
 #SBATCH --nodes=1
 #SBATCH --ntasks=1
 #SBATCH --gpus-per-node=1
@@ -41,6 +41,11 @@ cd "$PROJECT_DIR" || exit 1
 export PYTHONPATH="$PROJECT_DIR:$PYTHONPATH"
 
 cd "$VSC_DATA/GW_separation"
+
+# Avoid conflicting CPU counts when Slurm adjusts the requested allocation.
+# Let srun use the effective SLURM_CPUS_PER_TASK allocation consistently.
+unset SLURM_TRES_PER_TASK
+echo "ML validation CPUs per task: ${SLURM_CPUS_PER_TASK:-unknown}"
 
 # Run the Python script using srun and pass the parameters explicitly
 srun python "$PROJECT_DIR/scripts/ML_Test_true_posterior.py" 

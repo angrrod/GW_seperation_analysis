@@ -4,10 +4,10 @@ import bilby
 from utils import get_postprocessing_dir,get_base_log_dir
 from .GWScenario import GWScenario
 
-def setUpLoggerScenario():
+def setUpLoggerScenario(log_dir=None, out_dir=None):
     #set-up plotting dirs
-    log_dir = get_base_log_dir()
-    out_dir = get_postprocessing_dir()
+    log_dir = get_base_log_dir() if log_dir is None else log_dir
+    out_dir = get_postprocessing_dir() if out_dir is None else out_dir
     
     log_dir.mkdir(parents=True, exist_ok=True)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -25,6 +25,7 @@ def setUpLoggerScenario():
     logger.info("$$$ start_run")
     
     scenario   = GWScenario(logger)
+    scenario.sampler_log_dir = log_dir
     scenario.setUpScenario()
     
     #test ifo's

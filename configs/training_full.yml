@@ -8,7 +8,7 @@ data:
     theta_jn_A: bilby.core.prior.Sine(name='theta_jn_A')
     psi_A: bilby.core.prior.Uniform(minimum=0.0, maximum=3.141592653589793, name='psi_A')
     phase_A: bilby.core.prior.Uniform(minimum=0.0, maximum=6.283185307179586, name='phase_A')
-    geocent_time_A: bilby.core.prior.Uniform(minimum=20.0, maximum=58.0, name='geocent_time_A')
+    geocent_time_A: bilby.core.prior.Uniform(minimum=50.2, maximum=52.2, name='geocent_time_A')
     luminosity_distance_B: bilby.gw.prior.UniformSourceFrame(minimum=5000.0, maximum=20000.0,
       name=luminosity_distance)
     dec_B: bilby.core.prior.Cosine(name='dec_B')
@@ -16,7 +16,7 @@ data:
     theta_jn_B: bilby.core.prior.Sine(name='theta_jn_B')
     psi_B: bilby.core.prior.Uniform(minimum=0.0, maximum=3.141592653589793, name='psi_B')
     phase_B: bilby.core.prior.Uniform(minimum=0.0, maximum=6.283185307179586, name='phase_B')
-    delta_t_AB: bilby.core.prior.Uniform(minimum=0.0001, maximum=10.0, name='delta_t_AB')
+    delta_t_AB: bilby.core.prior.Uniform(minimum=0.0001, maximum=1.0, name='delta_t_AB')
   domain_update:
     f_min: 10.0
     f_max: 1024.0
@@ -82,40 +82,47 @@ model:
     dropout: 0.0
     norm: BatchNorm
     svd:
+      # num_training_samples: 100000
+      # num_validation_samples: 20000
+      # size: 1000
       num_training_samples: 100000
-      num_validation_samples: 10000
-      size: 500
+      num_validation_samples: 20000
+      size: 3000
 training:
   stage_0:
-    epochs: 10
+    epochs: 5
     asd_dataset_path: Output/Dingo/data/asd_dataset.hdf5
     freeze_rb_layer: true
     optimizer:
       type: adam
-      lr: 0.0001
+      lr: 1.0e-04
       fused: true
     scheduler:
-      type: cosine
-      T_max: 500
+      # Multiplying by gamma each epoch gives exponential decay.
+      type: step
+      step_size: 1
+      gamma: 0.5
     early_stopping:
-      patience: 20
+      patience: 2
       delta: 0.0
       metric: validation
     batch_size: 2048
   stage_1:
-    epochs: 490
+    reuse_optimizer: true
+    epochs: 15
     asd_dataset_path: Output/Dingo/data/asd_dataset.hdf5
     freeze_rb_layer: false
     optimizer:
       type: adam
-      lr: 5.0e-05
+      lr: 1.5e-07
       fused: true
     scheduler:
       type: cosine
-      T_max: 500
+      T_max: 15
+      eta_min: 1.0e-08
     batch_size: 2048
     early_stopping:
-      patience: 20
+      patience: 2
       delta: 0.0
       metric: validation
 
@@ -124,10 +131,10 @@ local:
   float32_matmul_precision: high
   preprocessing_device: cuda
   device: cuda
-  leave_waveforms_on_disk: false
+  leave_waveforms_on_disk: true
   num_workers: 16
   runtime_limits:
-    max_time_per_run: 36000000
+    max_time_per_run: 172800
     max_epochs_per_run: 500
   checkpoint_epochs: 10
   wandb:

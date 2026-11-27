@@ -27,6 +27,7 @@ def prepare(settings):
     print(f'Embedding cache: {cache.directory}', flush=True)
     with cache.preparing():
         if cache.load_ready(required=False) is not None:
+            cache.remove_examples()
             print('Compatible embedding cache already complete.', flush=True)
             return cache.directory
         seed = cache.recipe['seed']
@@ -43,6 +44,7 @@ def prepare(settings):
                 batch_size=settings['training']['stage_0']['batch_size'],
                 out_dir=str(cache.directory), checkpoint=cache, **svd)
             cache.publish(wfd.domain.min_idx)
+            cache.remove_examples()
         finally:
             if wfd.file_handle is not None:
                 wfd.file_handle.close()

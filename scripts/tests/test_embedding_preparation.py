@@ -1,6 +1,7 @@
 """Path/signature agreement and GPU cache-only initialization contract."""
 import ast
 import copy
+import json
 import os
 from pathlib import Path
 import tempfile
@@ -10,7 +11,7 @@ from unittest.mock import Mock, patch
 
 import yaml
 
-from utils.embedding_svd import embedding_cache, resolve_embedding_inputs
+from utils.embedding_svd import embedding_cache, resolve_embedding_inputs, training_embedding_cache
 from utils.paths import get_embedding_svd_cache_dir
 
 
@@ -18,6 +19,70 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 class TestEmbeddingPreparation(unittest.TestCase):
+    def test_explicit_basis_reuse_only_waives_waveform_identity(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, {
+            'GW_DATA_DIR': tmp}, clear=True):
+            root = Path(tmp)
+            for filename in ('waveform_dataset.hdf5', 'asd_dataset.hdf5'):
+                (root / filename).write_bytes(b'original')
+            settings = resolve_embedding_inputs(yaml.safe_load(
+                (ROOT / 'configs/training_full.yml').read_text()))
+            original = embedding_cache(settings)
+            original.directory.mkdir(parents=True)
+            (original.directory / 'recipe.json').write_text(json.dumps(original.recipe))
+            (root / 'waveform_dataset.hdf5').write_bytes(b'larger waveform bank')
+            logger = Mock()
+            # Default preparation/training selection still hashes the changed file.
+            current = embedding_cache(settings)
+            self.assertNotEqual(current.signature, original.signature)
+            self.assertEqual(training_embedding_cache(settings, logger).signature,
+                             current.signature)
+            with patch.dict(os.environ, {'GW_EMBEDDING_SVD_SIGNATURE': original.signature}):
+                selected = training_embedding_cache(settings, logger)
+                self.assertEqual(selected.directory, original.directory)
+                self.assertEqual(selected.recipe, original.recipe)
+                logger.warning.assert_called_once()
+                # Explicit selection must not waive completion/validation checks.
+                with self.assertRaises(FileNotFoundError):
+                    selected.load_ready()
+                for field in ('size', 'num_training_samples', 'num_validation_samples'):
+                    changed = copy.deepcopy(settings)
+                    changed['model']['embedding_kwargs']['svd'][field] += 1
+                    with self.subTest(field=field), self.assertRaisesRegex(ValueError, 'svd'):
+                        training_embedding_cache(changed, logger)
+                for field, value in (
+                    ('detectors', ['L1', 'H1']),
+                    ('domain_update', {'f_min': 20.0, 'f_max': 1024.0}),
+                    ('extrinsic_prior', {}),
+                ):
+                    changed = copy.deepcopy(settings)
+                    changed['data'][field] = value
+                    with self.subTest(field=field), self.assertRaisesRegex(ValueError, 'data'):
+                        training_embedding_cache(changed, logger)
+                (root / 'asd_dataset.hdf5').write_bytes(b'changed ASD')
+                with self.assertRaisesRegex(ValueError, 'asd_file'):
+                    training_embedding_cache(settings, logger)
+
+    def test_explicit_basis_rejects_invalid_signature_and_recipe(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, {
+            'GW_DATA_DIR': tmp}, clear=True):
+            root = Path(tmp)
+            for filename in ('waveform_dataset.hdf5', 'asd_dataset.hdf5'):
+                (root / filename).write_bytes(b'input')
+            settings = resolve_embedding_inputs(yaml.safe_load(
+                (ROOT / 'configs/training_full.yml').read_text()))
+            with patch.dict(os.environ, {'GW_EMBEDDING_SVD_SIGNATURE': '../other'}):
+                with self.assertRaisesRegex(ValueError, 'SHA256'):
+                    training_embedding_cache(settings, Mock())
+            original = embedding_cache(settings)
+            original.directory.mkdir(parents=True)
+            altered = copy.deepcopy(original.recipe)
+            altered['seed'] += 1
+            (original.directory / 'recipe.json').write_text(json.dumps(altered))
+            with patch.dict(os.environ, {'GW_EMBEDDING_SVD_SIGNATURE': original.signature}):
+                with self.assertRaisesRegex(ValueError, 'directory hash'):
+                    training_embedding_cache(settings, Mock())
+
     def test_scratch_paths_shared_recipe_and_invalidation(self):
         with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, {
             'VSC_SCRATCH': tmp}, clear=True):
@@ -70,7 +135,7 @@ class TestEmbeddingPreparation(unittest.TestCase):
             'svd': {'size': 2}}}}, train_dir='run', local_settings={}, logger=Mock())
         cache = SimpleNamespace(directory='scratch/cache', load_ready=Mock(
             side_effect=FileNotFoundError('prepare first')))
-        with patch('utils.embedding_svd.embedding_cache', return_value=cache):
+        with patch('utils.embedding_svd.training_embedding_cache', return_value=cache):
             with self.assertRaises(FileNotFoundError):
                 scope[method.name](pm)
             pipeline.prepare_training_new.assert_not_called()

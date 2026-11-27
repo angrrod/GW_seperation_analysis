@@ -74,6 +74,7 @@ class Method(ABC):
             nlive        = self.configs["dynesty"]["nlive"], 
             dlogz        = self.configs["dynesty"]["dlogz"], #stopping criterion for the evidence
             sample       = self.configs["dynesty"]["sample"],  
+            slices       = self.configs["dynesty"].get("slices", None),
             bound        = self.configs["dynesty"]["bound"], 
             resume       = resume,
             clean        = clean,
@@ -134,7 +135,7 @@ class Method(ABC):
         return result
     
     def getSampleOutdir(self,nameExtra):
-        base    = get_base_log_dir()
+        base    = getattr(self.scenario, "sampler_log_dir", None) or get_base_log_dir()
         return base / f"log_dynesty_{self.pipeline_type_code}_{nameExtra}"
     
     def getResultPath(self):

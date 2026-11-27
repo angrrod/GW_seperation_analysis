@@ -195,6 +195,60 @@ class TestDingoSinglePass(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'density shapes must match'):
             dist.log_prob(torch.randn(2, 5, dtype=torch.float64))
 
+    def test_single_model_posterior_batch_matches_latent_gaussian(self):
+        # Regression for TestJob_62696290: 12722 samples are not 12722 models.
+        for count, independent in ((1, False), (7, False), (12722, True)):
+            with self.subTest(count=count, independent=independent):
+                flows = self.make_flows(False, context_dim=None)
+                factor = (0.2 * torch.randn(1, 5, 2, dtype=torch.float64)).requires_grad_()
+                z = torch.zeros(1, dtype=torch.float64, requires_grad=True)
+                dist = DingoVectorCopulaFlow(flows, factor, z, None,
+                                            is_independent=independent)
+                value = (0.2 * torch.randn(count, 5, dtype=torch.float64)).requires_grad_()
+                parts = dist.log_prob_components(value)
+                for key in ('log_prob_total', 'logp_marg_total',
+                            'log_copula_total', 'log_copula_quad'):
+                    self.assertEqual(parts[key].shape, (count,), key)
+                self.assertEqual(parts['log_det_term'].shape, (1,))
+                transformed = [flow.flow._transform(v, context=None)
+                               for flow, v in zip(flows, value.split((3, 2), dim=-1))]
+                q = torch.cat([pair[0] for pair in transformed], dim=-1)
+                jacobian = torch.stack([pair[1] for pair in transformed]).sum(0)
+                normal = torch.distributions.MultivariateNormal(
+                    torch.zeros(5, dtype=torch.float64), covariance_matrix=dist.Omega()[0])
+                expected = normal.log_prob(q) + jacobian
+                torch.testing.assert_close(parts['log_prob_total'], expected)
+                torch.testing.assert_close(dist.log_prob(value[:, None, :])[:, 0], expected)
+                inputs = [value] + list(flows.parameters())
+                if not independent:
+                    inputs += [factor, z]
+                actual_grads = torch.autograd.grad(parts['log_prob_total'].sum(), inputs,
+                                                   retain_graph=True)
+                expected_grads = torch.autograd.grad(expected.sum(), inputs)
+                for actual, reference in zip(actual_grads, expected_grads):
+                    torch.testing.assert_close(actual, reference, rtol=1e-8, atol=1e-9)
+
+    def test_single_model_zuko_accepts_many_posterior_samples(self):
+        import zuko
+        flows = torch.nn.ModuleList([
+            zuko.flows.NSF(features=d, context=0, transforms=1, hidden_features=(8,))
+            for d in (3, 2)
+        ]).double()
+        dist = ZukoVectorCopulaFlow(
+            flows, 0.2*torch.randn(1, 5, 2, dtype=torch.float64),
+            torch.zeros(1, dtype=torch.float64))
+        value = 0.2 * torch.randn(7, 5, dtype=torch.float64)
+        result = dist.log_prob(value)
+        self.assertEqual(result.shape, (7,))
+        torch.testing.assert_close(result, dist.log_prob(value[:, None, :])[:, 0])
+
+    def test_multiple_models_reject_ambiguous_sample_rows(self):
+        dist = DingoVectorCopulaFlow(
+            self.make_flows(False), torch.zeros(2, 5, 2, dtype=torch.float64),
+            torch.zeros(2, dtype=torch.float64), torch.randn(2, 3, dtype=torch.float64))
+        with self.assertRaisesRegex(ValueError, 'Expected 2 model rows'):
+            dist.log_prob(torch.randn(7, 5, dtype=torch.float64))
+
     def test_zuko_shapes_with_multiple_samples_and_contexts(self):
         import zuko
         flows = torch.nn.ModuleList([

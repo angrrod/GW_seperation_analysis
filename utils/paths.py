@@ -1,5 +1,66 @@
 import os
+import re
+import fcntl
+from contextlib import contextmanager
 from pathlib import Path
+
+
+@contextmanager
+def joint_run_directories(mode="run", run_id=None):
+    """Reserve matching numbered output directories and lock this run.
+
+    Atomic mkdir assigns fresh IDs safely across simultaneous processes. Resume
+    and reuse require an explicit ID so a job cannot pick another job's run.
+    """
+    logs = get_base_log_dir()
+    results = get_postprocessing_dir()
+    if run_id is not None and (not isinstance(run_id, int) or run_id < 1):
+        raise ValueError("run_id must be a positive integer")
+    if mode not in ("run", "checkpoint", "reuse"):
+        raise ValueError(f"Unknown run mode: {mode}")
+    if mode != "run" and run_id is None:
+        raise ValueError("Joint checkpoint/reuse requires --run-id N")
+    if mode == "run":
+        logs.mkdir(parents=True, exist_ok=True)
+        results.mkdir(parents=True, exist_ok=True)
+        candidate = run_id or 1
+        while True:
+            log_dir = logs / f"joint_run_{candidate}"
+            data_dir = results / f"joint_run_{candidate}"
+            try:
+                log_dir.mkdir()
+            except FileExistsError:
+                if run_id is not None:
+                    raise FileExistsError(f"Run {candidate} already exists: {log_dir}")
+                candidate += 1
+                continue
+            try:
+                data_dir.mkdir()
+            except FileExistsError:
+                # This process just reserved an empty directory; release it
+                # when an older result directory already occupies this ID.
+                log_dir.rmdir()
+                if run_id is not None:
+                    raise FileExistsError(f"Run {candidate} already exists: {data_dir}")
+                candidate += 1
+                continue
+            break
+    else:
+        candidate = run_id
+        log_dir = logs / f"joint_run_{candidate}"
+        data_dir = results / f"joint_run_{candidate}"
+        if not log_dir.is_dir() or not data_dir.is_dir():
+            raise FileNotFoundError(f"Run {candidate} requires {log_dir} and {data_dir}")
+
+    with (log_dir / ".run.lock").open("a") as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError as exc:
+            raise RuntimeError(f"Joint run {candidate} is already in use") from exc
+        try:
+            yield candidate, log_dir, data_dir
+        finally:
+            fcntl.flock(lock, fcntl.LOCK_UN)
 
 def get_base_log_dir() -> Path:
     return get_base_output_dir() / "logs"
@@ -111,6 +172,17 @@ def get_asd_dataset_path() -> Path:
 
 def get_embedding_svd_cache_dir() -> Path:
     """Shared embedding preparation cache on the current cluster's scratch."""
-    return Path(os.environ.get(
+    root = Path(os.environ.get(
         "GW_EMBEDDING_SVD_CACHE_DIR", get_dingo_dir_data() / "embedding_svd"))
+    name = get_experiment_name("GW_EMBEDDING_SVD_NAME")
+    return root / name if name else root
+
+
+def get_experiment_name(variable):
+    """Optional safe single-directory experiment label."""
+    name = os.environ.get(variable, "")
+    if name and (not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]*", name)):
+        raise ValueError(f"{variable} must contain only letters, digits, _, - or . "
+                         "and start with a letter or digit.")
+    return name
 

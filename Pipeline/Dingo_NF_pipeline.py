@@ -179,6 +179,10 @@ class DINGO_pipeline(Pipeline_Amortized):
         self.base_train_dir = get_dingo_dir_data() / (
             "training_full" if train_full else "training_copula"
         )
+        from utils.paths import get_experiment_name
+        training_name = get_experiment_name("GW_TRAINING_NAME")
+        if training_name:
+            self.base_train_dir = self.base_train_dir / training_name
         # Separate histories and checkpoints for independent Slurm jobs. Set
         # GW_RUN_ID to the original job number when loading or resuming a run.
         run_id = os.environ.get("GW_RUN_ID") or os.environ.get("SLURM_JOB_ID")
@@ -579,13 +583,13 @@ class DINGO_pipeline(Pipeline_Amortized):
 
     def _prepare_training_new_with_svd_cache(self):
         """GPU training only loads a completed CPU-prepared embedding cache."""
-        from utils.embedding_svd import embedding_cache
+        from utils.embedding_svd import training_embedding_cache
         svd = self.train_settings.get("model", {}).get("embedding_kwargs", {}).get("svd")
         if not svd or svd.get("no_init", False):
             return dingo_train_pipeline.prepare_training_new(
                 train_settings=self.train_settings, train_dir=str(self.train_dir),
                 local_settings=self.local_settings)
-        cache = embedding_cache(self.train_settings)
+        cache = training_embedding_cache(self.train_settings, self.logger)
         # Check before loading the waveform bank or constructing the network.
         # The closure owns these arrays only until network initialization ends.
         matrices = cache.load_ready()
