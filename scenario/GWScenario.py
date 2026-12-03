@@ -7,6 +7,7 @@ import matplotlib.pyplot as plt
 from dataclasses import asdict
 import os, json, datetime
 from pathlib import Path
+from zoneinfo import ZoneInfo
 import h5py
 from dataclasses import asdict
 from utils import get_scenario_data_dir, load_config
@@ -26,12 +27,39 @@ class GWScenario:
         self.noise_td      = None #for plotting
         self.wg            = None
     
-    def setUpScenario(self):
+    # TODO: Remove the legacy checkpoint fix once it expires.
+    def _waveform_arguments(self, legacy_resume):
+        arguments = {
+            "waveform_approximant": self.configs["waveform_generator"]["approximant"],
+            "minimum_frequency": self.configs["domain"]["f_min"],
+            "reference_frequency": self.configs["waveform_generator"]["f_ref"],
+        }
+        # Temporary bug fix for joint runs 9–11, whose checkpoints used the swapped
+        # waveform frequencies. Keep the detector cutoff driven by the YAML.
+        if legacy_resume:
+            cutoff = datetime.date(2026, 12, 1)
+            if datetime.datetime.now(ZoneInfo("Europe/Brussels")).date() >= cutoff:
+                raise ValueError(
+                    f"The temporary waveform compatibility fix expired on {cutoff}. "
+                    "This checkpoint requires the original waveform frequencies."
+                )
+            arguments.update(minimum_frequency=20.0, reference_frequency=10.0)
+            self.logger.warning(
+                "Temporary bug fix for this legacy joint checkpoint: waveform minimum "
+                "frequency 20 Hz, reference frequency 10 Hz, detector cutoff %g Hz. "
+                "Expires on %s (Europe/Brussels).",
+                self.configs["domain"]["f_min"],
+                cutoff,
+            )
+        return arguments
+
+    def setUpScenario(self, *, legacy_resume=False):
         """
         generates the waveform and interferrometer data structures
         
         """
         self.logger.info("$$$ setting up scenario; generating overlapping waves")
+        waveform_arguments = self._waveform_arguments(legacy_resume)
         
         PSD_CE = self.load_psd("cosmic_explorer_strain_PSD.txt")
         PSD_ET = self.load_psd("ET_D_PSD.txt")  #Add ET
@@ -62,11 +90,7 @@ class GWScenario:
             sampling_frequency            = self.configs["dataset_settings"]["f_s"],
             frequency_domain_source_model = lal_binary_black_hole,
             parameter_conversion          = bilby.gw.conversion.convert_to_lal_binary_black_hole_parameters,
-            waveform_arguments            = {
-                "waveform_approximant" : self.configs['waveform_generator']["approximant"],
-                "minimum_frequency"    : self.configs['waveform_generator']["f_ref"],
-                "reference_frequency"  : self.configs['domain']["f_min"]
-            }
+            waveform_arguments            = waveform_arguments
         )
         
         if self.configs["scenario"]["generate_new_signal"]:

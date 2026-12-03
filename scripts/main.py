@@ -15,13 +15,17 @@ def Main(mode: RunMode, pipeline_type, RunDiagnostics=False, run_id=None):
     if pipeline_type == Pipeline_type.JOINT:
         with joint_run_directories(mode.value, run_id) as (number, log_dir, data_dir):
             print(f"Joint run {number}: logs={log_dir}, results={data_dir}", flush=True)
-            return _run_main(mode, pipeline_type, RunDiagnostics, log_dir, data_dir)
+            return _run_main(
+                mode, pipeline_type, RunDiagnostics, log_dir, data_dir,
+                legacy_resume=mode == RunMode.CHEKPT and number in (9, 10, 11),
+            )
     if run_id is not None:
         raise ValueError("--run-id is only supported for joint_likl")
     return _run_main(mode, pipeline_type, RunDiagnostics)
 
 
-def _run_main(mode, pipeline_type, RunDiagnostics=False, log_dir=None, out_dir=None):
+def _run_main(mode, pipeline_type, RunDiagnostics=False, log_dir=None, out_dir=None, *,
+              legacy_resume=False):
     #start_from_chekpt only used for continuing when crash,has happend
     """_summary_
     Args:
@@ -34,7 +38,9 @@ def _run_main(mode, pipeline_type, RunDiagnostics=False, log_dir=None, out_dir=N
     
     results                    = defaultdict(dict, {mt.code: {} for mt in Pipeline_type}) #used for measuring overlap etc with the joint.S
     
-    scenario,logger,_,data_dir = setUpLoggerScenario(log_dir=log_dir, out_dir=out_dir)
+    scenario,logger,_,data_dir = setUpLoggerScenario(
+        log_dir=log_dir, out_dir=out_dir, legacy_resume=legacy_resume
+    )
     
     if pipeline_type is None:
         raise ValueError(f"Unknown method '{pipeline_type}'")

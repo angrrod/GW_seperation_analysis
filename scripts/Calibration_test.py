@@ -5,13 +5,27 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 from bilby.core.prior import Prior, PriorDict
+from bilby.gw.conversion import chirp_mass_and_mass_ratio_to_component_masses
+from bilby.gw.utils import calculate_time_to_merger
 from collections.abc import Mapping
 import argparse
-from utils.paths import get_copula_checkpoint_path
+import os
+import re
 
 GROUP_SUFFIXES = {
     "waveFormA": "A",
     "waveFormB": "B",
+}
+
+MASS_KEYS = ["chirp_mass_A", "mass_ratio_A", "chirp_mass_B", "mass_ratio_B"]
+INTRINSIC_PARAMETERS = (
+    "chirp_mass", "mass_ratio", "a_1", "a_2", "tilt_1", "tilt_2", "phi_12", "phi_jl",
+)
+
+MODEL_TYPES = {
+    "full": "normalizing_flow",
+    "gaussian": "copula_normalizing_flow",
+    "elliptical": "copula_ellips_normalizing_flow",
 }
 
 def to_1d_numpy(values, parameter_name: str) -> np.ndarray:
@@ -81,6 +95,9 @@ def flatten_truth(
         )
 
     flattened = {}
+    source_keys = set(keys)
+    if "delta_t_AB" in source_keys:
+        source_keys.update(("geocent_time_A", "geocent_time_B"))
 
     for group_name, suffix in GROUP_SUFFIXES.items():
         if group_name not in theta_true:
@@ -105,7 +122,7 @@ def flatten_truth(
                 flat_name = f"{parameter_name}_{suffix}"
 
             # Only retain parameters requested for the P–P plot.
-            if flat_name not in keys:
+            if flat_name not in source_keys:
                 continue
 
             if hasattr(value, "detach"):
@@ -130,6 +147,9 @@ def flatten_truth(
             # Dingo checks isinstance(value, float), so force a Python float.
             flattened[flat_name] = float(value_array.item())
 
+    if "delta_t_AB" in keys and {"geocent_time_A", "geocent_time_B"} <= flattened.keys():
+        flattened["delta_t_AB"] = flattened["geocent_time_A"] - flattened["geocent_time_B"]
+
     missing = set(keys) - set(flattened)
 
     if missing:
@@ -139,7 +159,7 @@ def flatten_truth(
             f"{sorted(flattened)}."
         )
 
-    return flattened
+    return {key: flattened[key] for key in keys}
 
 def posterior_to_dataframe(
     posterior_samples,
@@ -285,27 +305,109 @@ def make_calibration_result(
 
     return result
 
+def pair_passes_mass_cuts(chirp_mass_a, mass_ratio_a, chirp_mass_b, mass_ratio_b, *,
+                          prior, f_min, segment_duration):
+    """Check component-mass support and Bilby's in-band duration for both sources."""
+    for suffix, chirp_mass, mass_ratio in (
+        ("A", chirp_mass_a, mass_ratio_a),
+        ("B", chirp_mass_b, mass_ratio_b),
+    ):
+        if not (np.isfinite(chirp_mass) and chirp_mass > 0
+                and np.isfinite(mass_ratio) and mass_ratio > 0):
+            return False
+        mass_1, mass_2 = chirp_mass_and_mass_ratio_to_component_masses(chirp_mass, mass_ratio)
+        if not (prior[f"mass_1_{suffix}"].prob(mass_1)
+                and prior[f"mass_2_{suffix}"].prob(mass_2)):
+            return False
+        duration = calculate_time_to_merger(f_min, mass_1, mass_2)
+        if not np.isfinite(duration) or np.round(duration, 1) > segment_duration:
+            return False
+    return True
+
+
+def find_calibration_checkpoint(root: Path, filename: str, run_id: str | None) -> Path:
+    """Find the requested training run or the newest run containing the checkpoint."""
+    if run_id is not None:
+        checkpoint = root / f"job_{run_id}" / filename
+    else:
+        candidates = [
+            (int(match[1]), path)
+            for path in root.glob(f"job_*/{filename}")
+            if (match := re.fullmatch(r"job_([0-9]+)", path.parent.name)) and path.is_file()
+        ]
+        if candidates:
+            return max(candidates)[1].resolve()
+        checkpoint = root / filename
+
+    if not checkpoint.is_file():
+        raise FileNotFoundError(f"Calibration checkpoint not found: {checkpoint}")
+    return checkpoint.resolve()
+
+
 def Main(argv=None):
     parser = argparse.ArgumentParser()
-    parser.add_argument("--training-job-id", help="Copula training job ID. Defaults to the newest job with a checkpoint.")
+    parser.add_argument(
+        "--model-type", choices=MODEL_TYPES, default="full",
+        help="Posterior architecture to calibrate (default: full joint NSF).",
+    )
+    checkpoint_options = parser.add_mutually_exclusive_group()
+    checkpoint_options.add_argument(
+        "--training-job-id",
+        help="Training job ID. Defaults to GW_RUN_ID or the newest job with the expected checkpoint.",
+    )
+    checkpoint_options.add_argument(
+        "--checkpoint", type=Path,
+        help="Path to a specific Dingo model checkpoint.",
+    )
     args = parser.parse_args(argv)
-    checkpoint = get_copula_checkpoint_path(args.training_job_id).resolve()
-    n_events            = 100
+    run_id = args.training_job_id or os.environ.get("GW_RUN_ID")
+    if args.checkpoint is None and run_id is not None and not re.fullmatch(r"[0-9]+", run_id):
+        parser.error("Training job ID must contain only digits.")
+    train_full = args.model_type == "full"
+    n_events            = 500
     n_posterior_samples = 5000
     
-    keys=[
-        "chirp_mass_A",
-        "mass_ratio_A",
-        "chirp_mass_B",
-        "mass_ratio_B",
+    keys = [
+        f"{parameter}_{suffix}"
+        for suffix in GROUP_SUFFIXES.values()
+        for parameter in (*INTRINSIC_PARAMETERS, "luminosity_distance", "geocent_time")
     ]
+    keys.append("delta_t_AB")
     
     scenario,logger,_,data_dir = setUpLoggerScenario()
-    dataPipeline               = DINGO_pipeline(logger, scenario, False)
+    dataPipeline = DINGO_pipeline(logger, scenario, generateData=False, train_full=train_full)
     dataPipeline.local_settings["device"] = "cpu"
+    if args.checkpoint is None:
+        checkpoint = find_calibration_checkpoint(
+            dataPipeline.base_train_dir,
+            "best_model.pt" if train_full else "model_latest.pt",
+            run_id,
+        )
+    else:
+        checkpoint = args.checkpoint.expanduser().resolve()
     model = dataPipeline.load_model(checkpoint)
+    actual_type = model.model_kwargs["posterior_model_type"]
+    expected_type = MODEL_TYPES[args.model_type]
+    if actual_type != expected_type:
+        raise ValueError(
+            f"Checkpoint {checkpoint} has model type {actual_type!r}. "
+            f"--model-type {args.model_type} requires {expected_type!r}."
+        )
+    logger.info("Calibrating %s model from %s.", args.model_type, checkpoint)
     plot_prior = scenario.prior.getJointPriors(apply_scenario_controls=False)
+    # Dingo's P–P plot looks up a prior label even for derived parameters.
+    plot_prior["geocent_time_B"] = Prior(name="geocent_time_B", latex_label=r"$t_B$")
     settings = scenario.configs["dataset_settings"]
+    f_min = min(ifo.minimum_frequency for ifo in scenario.ifos)
+    segment_duration = settings["T"]
+
+    def mass_cuts(*masses):
+        return pair_passes_mass_cuts(
+            *masses, prior=plot_prior, f_min=f_min, segment_duration=segment_duration
+        )
+
+    def pair_fits(pair):
+        return mass_cuts(*(source[key] for source in pair for key in ("chirp_mass", "mass_ratio")))
     
     results = []
     for i in range(n_events):
@@ -314,10 +416,13 @@ def Main(argv=None):
             i + 1,
             n_events,
         )
-        theta_true = scenario.prior.GetWaveFormParamsSampled(apply_scenario_controls=False)
+        theta_true = scenario.prior.GetWaveFormParamsSampled(
+            apply_scenario_controls=False,
+            accept_pair=pair_fits,
+        )
         scenario.ifos.set_strain_data_from_power_spectral_densities(
             sampling_frequency=settings["f_s"],
-            duration=settings["T"],
+            duration=segment_duration,
             start_time=0.0,
         )
         for parameters in theta_true:
@@ -331,6 +436,18 @@ def Main(argv=None):
             injection   = context,
             model       = model,
         )
+        keep = [
+            mass_cuts(*draw)
+            for draw in posterior_samples[MASS_KEYS].itertuples(index=False, name=None)
+        ]
+        retained = sum(keep)
+        logger.info(
+            "Component-mass and duration cuts retained %d/%d posterior draws for calibration event %d.",
+            retained, len(keep), i + 1,
+        )
+        if not retained:
+            raise RuntimeError(f"No posterior draws passed the mass cuts for calibration event {i + 1}.")
+        posterior_samples = posterior_samples.loc[keep]
         
         result = make_calibration_result(
             posterior_samples=posterior_samples,

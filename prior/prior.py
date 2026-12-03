@@ -137,17 +137,20 @@ class SamplerPrior():
         return priors
 
     
-    def GetWaveFormParamsSampled(self, *, apply_scenario_controls=True):
+    def GetWaveFormParamsSampled(self, *, apply_scenario_controls=True, accept_pair=None):
+        """Draw a waveform pair, optionally retrying until it is accepted."""
         prior = self.getJointPriors(apply_scenario_controls=apply_scenario_controls)
-        injct = prior.sample()
-        dict_A = self.filter_dict_by_suffix(injct, "_A")
-        dict_B = self.filter_dict_by_suffix(injct, "_B")
-        # Reconstruct B time from A time and delta.
-        # Your fixed setup has A later than B:
-        # geocent_time_B = geocent_time_A - delta_t_AB
-        if "geocent_time" not in dict_B:
-            dict_B["geocent_time"] = dict_A["geocent_time"] - injct["delta_t_AB"]
-        return [dict_A,dict_B]
+        for _ in range(1000):
+            draw = prior.sample()
+            source_a = self.filter_dict_by_suffix(draw, "_A")
+            source_b = self.filter_dict_by_suffix(draw, "_B")
+            if "geocent_time" not in source_b:
+                source_b["geocent_time"] = source_a["geocent_time"] - draw["delta_t_AB"]
+            pair = [source_a, source_b]
+            if accept_pair is None or accept_pair(pair):
+                return pair
+
+        raise RuntimeError("No joint draw passed the acceptance check after 1000 attempts.")
     
     def filter_dict_by_suffix(self,d: dict, suffix: str) -> dict:
         """

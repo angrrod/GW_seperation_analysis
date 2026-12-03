@@ -4,7 +4,7 @@ import bilby
 from utils import get_postprocessing_dir,get_base_log_dir
 from .GWScenario import GWScenario
 
-def setUpLoggerScenario(log_dir=None, out_dir=None):
+def setUpLoggerScenario(log_dir=None, out_dir=None, *, legacy_resume=False):
     #set-up plotting dirs
     log_dir = get_base_log_dir() if log_dir is None else log_dir
     out_dir = get_postprocessing_dir() if out_dir is None else out_dir
@@ -26,7 +26,7 @@ def setUpLoggerScenario(log_dir=None, out_dir=None):
     
     scenario   = GWScenario(logger)
     scenario.sampler_log_dir = log_dir
-    scenario.setUpScenario()
+    scenario.setUpScenario(legacy_resume=legacy_resume)
     
     #test ifo's
     for ifo in scenario.ifos:

@@ -7,7 +7,7 @@
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=12
 #SBATCH --mem=96G
-#SBATCH --time=48:00:00
+#SBATCH --time=2:00:00
 #SBATCH --output=HPC_output_logs/%x_%j.out
 #SBATCH --error=HPC_output_logs/%x_%j.err
 
