@@ -1,5 +1,5 @@
 from scenario.setUpLoggerScenario import setUpLoggerScenario
-from Pipeline import DINGO_pipeline
+from Pipeline import DINGO_pipeline, DingoModelType
 from dingo.core.result import Result, make_pp_plot
 from pathlib import Path
 import numpy as np
@@ -23,9 +23,9 @@ INTRINSIC_PARAMETERS = (
 )
 
 MODEL_TYPES = {
-    "full": "normalizing_flow",
-    "gaussian": "copula_normalizing_flow",
-    "elliptical": "copula_ellips_normalizing_flow",
+    **{model_type.value: model_type for model_type in DingoModelType},
+    "gaussian": DingoModelType.GAUSS,
+    "elliptical": DingoModelType.MIXTURE,
 }
 
 def to_1d_numpy(values, parameter_name: str) -> np.ndarray:
@@ -363,7 +363,7 @@ def Main(argv=None):
     run_id = args.training_job_id or os.environ.get("GW_RUN_ID")
     if args.checkpoint is None and run_id is not None and not re.fullmatch(r"[0-9]+", run_id):
         parser.error("Training job ID must contain only digits.")
-    train_full = args.model_type == "full"
+    model_type = MODEL_TYPES[args.model_type]
     n_events            = 500
     n_posterior_samples = 5000
     
@@ -375,24 +375,17 @@ def Main(argv=None):
     keys.append("delta_t_AB")
     
     scenario,logger,_,data_dir = setUpLoggerScenario()
-    dataPipeline = DINGO_pipeline(logger, scenario, generateData=False, train_full=train_full)
+    dataPipeline = DINGO_pipeline(logger, scenario, generateData=False, model_type=model_type)
     dataPipeline.local_settings["device"] = "cpu"
     if args.checkpoint is None:
         checkpoint = find_calibration_checkpoint(
             dataPipeline.base_train_dir,
-            "best_model.pt" if train_full else "model_latest.pt",
+            "best_model.pt" if model_type is DingoModelType.FULL else "model_latest.pt",
             run_id,
         )
     else:
         checkpoint = args.checkpoint.expanduser().resolve()
     model = dataPipeline.load_model(checkpoint)
-    actual_type = model.model_kwargs["posterior_model_type"]
-    expected_type = MODEL_TYPES[args.model_type]
-    if actual_type != expected_type:
-        raise ValueError(
-            f"Checkpoint {checkpoint} has model type {actual_type!r}. "
-            f"--model-type {args.model_type} requires {expected_type!r}."
-        )
     logger.info("Calibrating %s model from %s.", args.model_type, checkpoint)
     plot_prior = scenario.prior.getJointPriors(apply_scenario_controls=False)
     # Dingo's P–P plot looks up a prior label even for derived parameters.

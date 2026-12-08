@@ -204,7 +204,7 @@ if (
         interval=float(sys.argv[5]),
     )
     sys.exit(0)
-from Pipeline import DINGO_pipeline
+from Pipeline import DINGO_pipeline, DingoModelType
 from scenario.setUpLoggerScenario import setUpLoggerScenario
 import corner
 import matplotlib.pyplot as plt
@@ -371,10 +371,21 @@ def parse_args():
         default=True,
     )
 
-    parser.add_argument(
+    model_options = parser.add_mutually_exclusive_group()
+    model_options.add_argument(
+        "--model-type",
+        choices=[model_type.value for model_type in DingoModelType],
+        help="Posterior architecture (default: gauss).",
+    )
+    model_options.add_argument(
         "--train-full",
         action=argparse.BooleanOptionalAction,
-        default=False,
+        default=None,
+        help="Legacy shorthand for --model-type full or gauss.",
+    )
+    parser.add_argument(
+        "--checkpoint", type=Path, default=Path("best_model.pt"),
+        help="Inference checkpoint name in the training directory, or an absolute path.",
     )
 
     parser.add_argument(
@@ -823,13 +834,16 @@ def branch_table(samples):
 
 def Main(args):
     print('test')
-    model_name = "best_model.pt"
+    model_name = args.checkpoint
     scenario, logger, _, _ = setUpLoggerScenario()
 
     # If setUpLoggerScenario does not already call this, uncomment:
     # scenario.setUpScenario()
 
-    DP = DINGO_pipeline(logger, scenario, generateData = False,train_full = args.train_full)
+    DP = DINGO_pipeline(
+        logger, scenario, generateData=False,
+        model_type=args.model_type, train_full=args.train_full,
+    )
 
     # ----------------------------------------------------
     # Optional node-local dataset cache.

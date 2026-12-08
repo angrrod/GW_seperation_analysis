@@ -1,6 +1,7 @@
 ### use 
 from .Pipeline_Amortized import Pipeline_Amortized
 from scenario import GWScenario
+from enum import Enum
 import yaml
 from pathlib import Path
 import subprocess
@@ -48,6 +49,23 @@ WATCHED_TIME_PARAMETERS = {
     "mass_2_B",
 }
 BLAS_THREADS = int(os.environ.get("GW_BLAS_THREADS", "1"))
+
+
+class DingoModelType(str, Enum):
+    """Posterior architectures supported by the joint Dingo pipeline."""
+
+    FULL = "full"
+    GAUSS = "gauss"
+    MIXTURE = "mixture"
+
+    @property
+    def posterior_model_type(self) -> str:
+        return {
+            DingoModelType.FULL: "normalizing_flow",
+            DingoModelType.GAUSS: "copula_normalizing_flow",
+            DingoModelType.MIXTURE: "copula_ellips_normalizing_flow",
+        }[self]
+
 
 def _collect_watched_scalars(
     obj,
@@ -168,17 +186,42 @@ class FullModelContextAdapter(FlowWrapper):
         return super().sample_and_log_prob(context, num_samples=num_samples)
 
 
+class JointPosteriorSampler(GWSampler):
+    def _run_sampler(self, num_samples, context=None):
+        samples = super()._run_sampler(num_samples, context)
+        # A single strain context can leave a singleton axis on copula draws.
+        # Remove it before Dingo concatenates batches of different sizes.
+        return {key: values.reshape(num_samples) for key, values in samples.items()}
+
+
 class DINGO_pipeline(Pipeline_Amortized):
-    def __init__(self, logger, scenario:GWScenario, generateData:bool, nbr_cores:int = 1, train_full = False):
+    def __init__(
+        self,
+        logger,
+        scenario: GWScenario,
+        generateData: bool,
+        nbr_cores: int = 1,
+        model_type: DingoModelType | str | bool | None = None,
+        *,
+        train_full: DingoModelType | bool | None = None,
+    ):
+        """Select the architecture used for training and checkpoint loading.
+
+        `model_type` defaults to the Gaussian copula. The legacy `train_full`
+        argument also accepts a model enum, or maps True to full and False to gauss.
+        """
         super().__init__(logger, scenario)
         self.nbr_cores  = nbr_cores  #used for waveform generation
-        self.train_full = train_full
-        
-        # set up YML's so that scenario is correctly translated to bilby
-        # self.pipeline_type = Pipeline_type.DINGO
-        self.base_train_dir = get_dingo_dir_data() / (
-            "training_full" if train_full else "training_copula"
-        )
+        if model_type is not None and train_full is not None:
+            raise TypeError("Pass model_type or the legacy train_full argument, not both.")
+        selection = model_type if model_type is not None else train_full
+        if selection is None or isinstance(selection, bool):
+            selection = DingoModelType.FULL if selection else DingoModelType.GAUSS
+        self.model_type = DingoModelType(selection)
+
+        config_name = "training_full" if self.model_type is DingoModelType.FULL else "training_copula"
+        training_dir = "training_mixture" if self.model_type is DingoModelType.MIXTURE else config_name
+        self.base_train_dir = get_dingo_dir_data() / training_dir
         from utils.paths import get_experiment_name
         training_name = get_experiment_name("GW_TRAINING_NAME")
         if training_name:
@@ -193,10 +236,7 @@ class DINGO_pipeline(Pipeline_Amortized):
         self.train_dir.mkdir(parents=True, exist_ok=True)
         self.waveform_settings = load_config("waveform_dataset_settings.yml")
         self.asd_settings = load_config("asd_dataset_settings.yml")
-        if self.train_full:
-            self.train_settings = load_config("training_full.yml")
-        else:
-            self.train_settings = load_config("training_copula.yml")
+        self.train_settings = load_config(f"{config_name}.yml")
         
         #update dataset pointers depending on context
         self._set_asd_config_paths()
@@ -204,6 +244,10 @@ class DINGO_pipeline(Pipeline_Amortized):
         # Dingo treats `local` separately from the training settings. Work on a
         # private copy so that configuration dictionaries are never mutated.
         self.train_settings = deepcopy(self.train_settings)
+        model_settings = self.train_settings["model"]
+        model_settings["posterior_model_type"] = self.model_type.posterior_model_type
+        if self.model_type is DingoModelType.MIXTURE:
+            model_settings["posterior_kwargs"]["CopulaKwargs"].setdefault("J", 3)
         self.local_settings = self.train_settings.pop("local", {})
 
         # Dingo's waveform-dataset generator requires the original YAML path.
@@ -716,7 +760,7 @@ class DINGO_pipeline(Pipeline_Amortized):
 
     def _adapt_full_model(self):
         """Reuse the full model's modules and checkpoint keys in the adapter."""
-        if not self.train_full:
+        if self.model_type is not DingoModelType.FULL:
             return
 
         network = self.model.network
@@ -781,13 +825,15 @@ class DINGO_pipeline(Pipeline_Amortized):
                 self.train_dir / checkpoint_name
             )
 
-            self.model, self.waveform_dataset = (
+            model, waveform_dataset = (
                 prepare_training_resume(
                     checkpoint_name=str(checkpoint_path),
                     local_settings=self.local_settings,
                     train_dir=str(self.train_dir),
                 )
             )
+            self._validate_model_type(model, checkpoint_path)
+            self.model, self.waveform_dataset = model, waveform_dataset
             self._adapt_full_model()
 
         else:
@@ -847,30 +893,37 @@ class DINGO_pipeline(Pipeline_Amortized):
             "parameters" : parameters
         }
 
+    def _validate_model_type(self, model, source):
+        actual = model.model_kwargs["posterior_model_type"]
+        expected = self.model_type.posterior_model_type
+        if actual != expected:
+            raise ValueError(
+                f"{source} has posterior model type {actual!r}. "
+                f"Model selection {self.model_type.value!r} requires {expected!r}."
+            )
+
     def load_model(self, model_name: str | Path = "model_latest.pt"):
-        latest_model_path = self.train_dir / model_name
-        device            = self.local_settings.get("device", "cpu")
-        
-        if self.train_full:
-            self.model = self.model = NormalizingFlowPosteriorModel(
-                device=device,
-                model_filename=str(latest_model_path),
-                load_training_info=False,
-            )
-        else:
-            self.model = CopulaNormalizingFlowModel(
-                device             = device,
-                model_filename     = str(latest_model_path),
-                load_training_info = False,
-            )
+        checkpoint = self.train_dir / Path(model_name).expanduser()
+        model_class = (
+            NormalizingFlowPosteriorModel
+            if self.model_type is DingoModelType.FULL
+            else CopulaNormalizingFlowModel
+        )
+        model = model_class(
+            device=self.local_settings.get("device", "cpu"),
+            model_filename=str(checkpoint),
+            load_training_info=False,
+        )
+        self._validate_model_type(model, checkpoint)
+        self.model = model
         self._adapt_full_model()
-        self.logger.info(f"$$$ loaded DINGO vector_copula_Model: {latest_model_path}")
+        self.logger.info("$$$ loaded DINGO %s model: %s", self.model_type.value, checkpoint)
         return self.model
 
-    def infer_from_strain(self,num_samples:int,model_name:str = "model_latest.pt"):
+    def infer_from_strain(self,num_samples:int,model_name:str | Path = "model_latest.pt"):
         return self.infer(num_samples,self.build_context_from_initialized_scenario(),model_name)
 
-    def infer(self, num_samples: int, injection, model_name: str = "model_latest.pt", *, model=None):
+    def infer(self, num_samples: int, injection, model_name: str | Path = "model_latest.pt", *, model=None):
         """_summary_
 
         Args:
@@ -884,7 +937,9 @@ class DINGO_pipeline(Pipeline_Amortized):
             pd.Dataframe: posterior distribution 
         """
         current_model   = self.load_model(model_name) if model is None else model
-        sampler         = GWSampler(model = current_model)
+        if model is not None:
+            self._validate_model_type(model, "The supplied model")
+        sampler         = JointPosteriorSampler(model=current_model)
         sampler.context = injection
         sampler.run_sampler(num_samples=num_samples, batch_size=1_000, isJoint = True)
         samples         = sampler.samples

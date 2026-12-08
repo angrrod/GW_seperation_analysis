@@ -90,7 +90,7 @@ model:
       size: 3000
 training:
   stage_0:
-    epochs: 5
+    epochs: 30
     asd_dataset_path: Output/Dingo/data/asd_dataset.hdf5
     freeze_rb_layer: true
     optimizer:
@@ -100,8 +100,8 @@ training:
     scheduler:
       # Multiplying by gamma each epoch gives exponential decay.
       type: step
-      step_size: 1
-      gamma: 0.5
+      step_size: 10
+      gamma: 0.9
     early_stopping:
       patience: 2
       delta: 0.0
@@ -109,12 +109,12 @@ training:
     batch_size: 2048
   stage_1:
     reuse_optimizer: true
-    epochs: 15
+    epochs: 5
     asd_dataset_path: Output/Dingo/data/asd_dataset.hdf5
     freeze_rb_layer: false
     optimizer:
       type: adam
-      lr: 1.5e-07
+      lr: 2.0e-07
       fused: true
     scheduler:
       type: cosine
@@ -136,7 +136,8 @@ local:
   runtime_limits:
     max_time_per_run: 172800
     max_epochs_per_run: 500
-  checkpoint_epochs: 10
+  # Disable numbered checkpoints. Dingo still updates model_latest.pt every epoch.
+  checkpoint_epochs: null
   wandb:
     project: dingo-copula
     group: gaussian-mean-debug
