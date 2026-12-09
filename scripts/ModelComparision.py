@@ -11,12 +11,13 @@ def Main(args):
         pipeline = DINGO_pipeline(
             logger, scenario, generateData=False, model_type=model_type
         )
-        samples = pipeline.infer_from_strain(
+        result = pipeline.infer(
             num_samples=args.num_samples_to_plot,
             model_name=args.checkpoint_name,
+            importance_sample=True,
         )
-        samples_by_model[model_type] = samples
-        logger.info("Retained %d posterior draws for %s.", len(samples), model_type.value)
+        samples_by_model[model_type] = result.samples
+        logger.info("Retained %d weighted draws for %s.", result.num_samples, model_type.value)
     return samples_by_model
 
 

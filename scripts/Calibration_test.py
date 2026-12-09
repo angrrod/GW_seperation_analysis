@@ -267,9 +267,12 @@ def make_calibration_result(
     plot_prior: PriorDict,
 ) -> Result:
     """Build one minimal Dingo Result for one calibration event."""
+    sample_columns = keys
+    if isinstance(posterior_samples, pd.DataFrame) and "weights" in posterior_samples:
+        sample_columns = [*keys, "weights"]
     posterior_df = posterior_to_dataframe(
         posterior_samples=posterior_samples,
-        keys=keys,
+        keys=sample_columns,
     )
     
     # This conversion must not be commented out.
@@ -387,6 +390,7 @@ def Main(argv=None):
         checkpoint = args.checkpoint.expanduser().resolve()
     model = dataPipeline.load_model(checkpoint)
     logger.info("Calibrating %s model from %s.", args.model_type, checkpoint)
+    # Weight against the same base prior used to generate calibration injections.
     plot_prior = scenario.prior.getJointPriors(apply_scenario_controls=False)
     # Dingo's P–P plot looks up a prior label even for derived parameters.
     plot_prior["geocent_time_B"] = Prior(name="geocent_time_B", latex_label=r"$t_B$")
@@ -401,6 +405,13 @@ def Main(argv=None):
 
     def pair_fits(pair):
         return mass_cuts(*(source[key] for source in pair for key in ("chirp_mass", "mass_ratio")))
+
+    def support_mask(samples):
+        # Apply the injection acceptance rule to the posterior target as well.
+        return np.array([
+            mass_cuts(*draw)
+            for draw in samples[MASS_KEYS].itertuples(index=False, name=None)
+        ], dtype=bool)
     
     results = []
     for i in range(n_events):
@@ -423,27 +434,18 @@ def Main(argv=None):
                 waveform_generator=scenario.wg,
                 parameters=parameters,
             )
+        # Capture the current event's strain and use its injection as the RB fiducial.
         context = dataPipeline.build_context_from_initialized_scenario(theta_true)
-        posterior_samples = dataPipeline.infer(
+        weighted_result = dataPipeline.infer(
             num_samples = n_posterior_samples,
             injection   = context,
             model       = model,
+            importance_sample=True,
+            support_mask=support_mask,
         )
-        keep = [
-            mass_cuts(*draw)
-            for draw in posterior_samples[MASS_KEYS].itertuples(index=False, name=None)
-        ]
-        retained = sum(keep)
-        logger.info(
-            "Component-mass and duration cuts retained %d/%d posterior draws for calibration event %d.",
-            retained, len(keep), i + 1,
-        )
-        if not retained:
-            raise RuntimeError(f"No posterior draws passed the mass cuts for calibration event {i + 1}.")
-        posterior_samples = posterior_samples.loc[keep]
         
         result = make_calibration_result(
-            posterior_samples=posterior_samples,
+            posterior_samples=weighted_result.samples,
             theta_true=theta_true,
             keys=keys,
             plot_prior=plot_prior,
@@ -461,7 +463,7 @@ def Main(argv=None):
         keys=keys,
         filename=str(output_file),
         save=True,
-        weighted=False,
+        weighted=True,
     )
     return fig, pvals, results
 

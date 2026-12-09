@@ -14,6 +14,10 @@ from dingo.gw.training.train_pipeline import (
 )
 from dingo.core.utils.torchutils import set_float32_matmul_precision
 from dingo.core.nn.nsf import FlowWrapper
+from dingo.core.result import Result
+from bilby.core.prior import Constraint
+from bilby.gw.conversion import chirp_mass_and_mass_ratio_to_component_masses
+from methods import JointLikelihoodlMethod
 import numpy as np
 from dingo.gw.domains import build_domain
 from dingo.gw.noise.asd_dataset import ASDDataset
@@ -192,6 +196,98 @@ class JointPosteriorSampler(GWSampler):
         # A single strain context can leave a singleton axis on copula draws.
         # Remove it before Dingo concatenates batches of different sizes.
         return {key: values.reshape(num_samples) for key, values in samples.items()}
+
+
+class JointRelativeBinningLikelihood:
+    """Expose the joint Bilby likelihood through DINGO's result interface."""
+
+    def __init__(self, likelihood):
+        self.likelihood = likelihood
+        self.log_Zn = float(likelihood.noise_log_likelihood())
+        if not np.isfinite(self.log_Zn):
+            raise ValueError("The joint relative-binning noise log likelihood is non-finite.")
+
+    def log_likelihood_multi(self, theta, num_processes=1):
+        if num_processes != 1:
+            raise ValueError("Joint relative-binning evaluation currently runs serially.")
+        values = np.asarray([
+            self.likelihood.log_likelihood_ratio(parameters=parameters)
+            for parameters in theta.to_dict(orient="records")
+        ])
+        if np.isnan(values).any() or np.isposinf(values).any():
+            raise ValueError("The joint relative-binning likelihood returned an invalid log ratio.")
+        if not np.isfinite(values).any():
+            raise ValueError("No proposal draws have a finite joint log likelihood.")
+        # RB returns log L - log L_noise. DINGO expects log L and stores
+        # log L_noise separately for the Bayes factor.
+        return values + self.log_Zn
+
+
+class JointImportanceSamplingResult(Result):
+    """A DINGO result with an explicit two-signal likelihood and target prior."""
+
+    def __init__(self, samples, joint_likelihood, target_prior, support_mask=None):
+        self.target_prior = target_prior
+        self.joint_likelihood = JointRelativeBinningLikelihood(joint_likelihood)
+        self.support_mask = support_mask
+        self.proposal_count = len(samples)
+        super().__init__(dictionary={"samples": samples})
+
+    @property
+    def sample_efficiency(self):
+        if self.n_eff is None:
+            return None
+        return self.n_eff / self.proposal_count
+
+    @property
+    def log_evidence_std(self):
+        if self.n_eff is None or self.log_evidence is None:
+            return None
+        return np.sqrt(max(0.0, 1.0 - self.sample_efficiency) / self.n_eff)
+
+    def _build_prior(self):
+        """Set DINGO's target prior and enable its component-mass constraints."""
+        # Bilby checks constraints on converted parameters. The proposal has
+        # chirp mass and mass ratio, while the bounds refer to component masses.
+        self.prior = deepcopy(self.target_prior)
+        convert = self.prior.conversion_function
+
+        def add_component_masses(parameters):
+            parameters = dict(convert(parameters))
+            for suffix in ("_A", "_B"):
+                chirp_key, ratio_key = f"chirp_mass{suffix}", f"mass_ratio{suffix}"
+                mass_keys = (f"mass_1{suffix}", f"mass_2{suffix}")
+                if chirp_key in parameters and ratio_key in parameters and any(
+                    isinstance(self.prior.get(key), Constraint) and key not in parameters
+                    for key in mass_keys
+                ):
+                    with np.errstate(divide="ignore", invalid="ignore"):
+                        masses = chirp_mass_and_mass_ratio_to_component_masses(
+                            parameters[chirp_key], parameters[ratio_key]
+                        )
+                    for key, mass in zip(mass_keys, masses):
+                        parameters.setdefault(key, mass)
+            return parameters
+
+        self.prior.conversion_function = add_component_masses
+
+    def _build_likelihood(self):
+        # DINGO calls this hook before weighting the draws.
+        self.likelihood = self.joint_likelihood
+
+    def _log_prior(self):
+        log_prior = super()._log_prior()
+        # Give draws outside any additional event selection cuts zero weight.
+        if self.support_mask is not None:
+            mask = np.asarray(self.support_mask(self.samples))
+            if mask.shape != log_prior.shape or mask.dtype != np.dtype(bool):
+                raise ValueError("The target support mask must return one boolean per draw.")
+            log_prior = np.where(mask, log_prior, -np.inf)
+        if np.isnan(log_prior).any() or np.isposinf(log_prior).any():
+            raise ValueError("The joint prior returned an invalid log density.")
+        if not np.isfinite(log_prior).any():
+            raise ValueError("No DINGO draws are within the target prior support.")
+        return log_prior
 
 
 class DINGO_pipeline(Pipeline_Amortized):
@@ -920,45 +1016,83 @@ class DINGO_pipeline(Pipeline_Amortized):
         self.logger.info("$$$ loaded DINGO %s model: %s", self.model_type.value, checkpoint)
         return self.model
 
-    def infer_from_strain(self,num_samples:int,model_name:str | Path = "model_latest.pt"):
-        return self.infer(num_samples,self.build_context_from_initialized_scenario(),model_name)
+    def infer(
+        self, num_samples: int, injection=None, model_name: str | Path = "model_latest.pt",
+        *, model=None, importance_sample: bool = False, support_mask=None,
+    ):
+        """Sample the joint posterior and optionally return a weighted DINGO Result.
 
-    def infer(self, num_samples: int, injection, model_name: str | Path = "model_latest.pt", *, model=None):
-        """_summary_
-
-        Args:
-            num_samples (int): amount of samples
-            injection (): dict of dicts corresponding different overlapping signals
-
-        Raises:
-            ValueError: if any value is not a valid input
-
-        Returns:
-            pd.Dataframe: posterior distribution 
+        injection is the DINGO event context. Omit it to use the current scenario.
+        model_name selects a checkpoint. Pass model to reuse a loaded checkpoint.
+        importance_sample selects between a weighted Result and an unweighted DataFrame.
+        support_mask optionally takes the draws and returns one boolean per row
+        to apply additional target support cuts before likelihood evaluation.
         """
-        current_model   = self.load_model(model_name) if model is None else model
-        if model is not None:
+        # Draw from the trained proposal once and keep its log density for DINGO.
+        context = self.build_context_from_initialized_scenario() if injection is None else injection
+        if model is None:
+            model = self.load_model(model_name)
+        else:
             self._validate_model_type(model, "The supplied model")
-        sampler         = JointPosteriorSampler(model=current_model)
-        sampler.context = injection
-        sampler.run_sampler(num_samples=num_samples, batch_size=1_000, isJoint = True)
-        samples         = sampler.samples
+        sampler = JointPosteriorSampler(model=model)
+        sampler.context = context
+        sampler.run_sampler(num_samples=num_samples, batch_size=1_000, isJoint=True)
+        samples = sampler.samples
 
-        #post-process
         if {"geocent_time_A", "delta_t_AB"}.issubset(samples.columns):
             samples["geocent_time_B"] = samples["geocent_time_A"] - samples["delta_t_AB"]
-        #tests: Decide what to do with these
-        pos_columns = ["mass_1_A","mass_1_B","mass_2_A","mass_2_B","delta_t_AB"]
-        present_pos_columns = [  #filter those who are needed
-            column for column in pos_columns
-            if column in samples.columns
-        ]
-        samples = self._constrain_sample(samples,present_pos_columns)
-        
-        if samples.isna().any().any():
-            raise ValueError("NaNs found in DINGO posterior samples.")
 
-        return samples
+        if not importance_sample:
+            pos_columns = ["mass_1_A", "mass_1_B", "mass_2_A", "mass_2_B", "delta_t_AB"]
+            samples = self._constrain_sample(
+                samples, [column for column in pos_columns if column in samples.columns]
+            )
+            if samples.isna().any().any():
+                raise ValueError("NaNs found in DINGO posterior samples.")
+            return samples
+
+        # Keep all proposals here so zero-weight draws count toward sample efficiency.
+        if not np.isfinite(samples["log_prob"].to_numpy()).all():
+            raise ValueError("DINGO returned a non-finite joint proposal density.")
+
+        # Use the same joint prior as calibration. The fixed-scenario controls
+        # can introduce delta functions for parameters sampled by the flow.
+        target_prior = self.scenario.prior.getJointPriors(apply_scenario_controls=False)
+        # Build RB once from the current strain and known injection.
+        self.logger.info("Preparing the joint relative-binning likelihood.")
+        ifos_by_name = {ifo.name: ifo for ifo in self.scenario.ifos}
+        event_ifos = [ifos_by_name[name] for name in context["waveform"]]
+        for ifo in event_ifos:
+            if not np.array_equal(
+                ifo.strain_data.frequency_domain_strain, context["waveform"][ifo.name]
+            ):
+                raise ValueError("The inference context must match the current scenario strain.")
+        method = JointLikelihoodlMethod(self.scenario, self.logger, "joint")
+        joint_likelihood = method.getLikelihood(
+            deepcopy(event_ifos), fiducial=context["parameters"], prior=target_prior
+        )
+
+        # Supply the joint target and let DINGO calculate the weights and ESS.
+        result = JointImportanceSamplingResult(
+            samples, joint_likelihood, target_prior, support_mask
+        )
+        self.logger.info("Starting importance sampling for %d joint DINGO draws.", len(samples))
+        result.importance_sample()
+
+        weights = result.samples["weights"].to_numpy()
+        if not np.isfinite(weights).all() or not (weights > 0).any():
+            raise ValueError("Importance sampling produced no usable weights.")
+        valid_draws = np.count_nonzero(np.isfinite(result.samples["log_prior"]))
+        # DINGO used every proposal in the denominator and evaluated only draws
+        # within the target support. Return only rows that carry posterior weight.
+        result.samples = result.samples.loc[weights > 0].reset_index(drop=True)
+        self.logger.info(
+            "Importance sampling complete. Valid draws %d/%d, ESS %.1f, "
+            "efficiency among valid draws %.2f%%.",
+            valid_draws, result.proposal_count, result.n_eff,
+            100 * result.n_eff / valid_draws,
+        )
+        return result
 
     def run(self):
         """

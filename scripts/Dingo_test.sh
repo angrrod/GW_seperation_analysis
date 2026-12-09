@@ -9,7 +9,7 @@
 #SBATCH --cpus-per-task=24
 # Use Mindwell's default host memory: 8000 MiB/core (192000 MiB for 24 cores).
 
-#SBATCH --time=48:00:00
+#SBATCH --time=70:00:00
 #SBATCH --output=HPC_output_logs/TestJob_%j.out
 #SBATCH --error=HPC_output_logs/TestJob_%j.err
 

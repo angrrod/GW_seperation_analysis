@@ -688,6 +688,7 @@ def make_corner_plot(samples, truth_parameters, out_file,DP):
     ]
     fig = corner.corner(
         samples[plot_columns],
+        weights=samples["weights"].to_numpy(),
         labels=plot_columns,
         truths=[
             truth_parameters["chirp_mass_A"],
@@ -759,7 +760,7 @@ def run_minimal_symmetry_checks(samples, *, atol=1e-12):
     if time_columns.issubset(samples.columns):
         expected_time_b = (
             samples["geocent_time_A"].to_numpy(dtype=float)
-            + samples["delta_t_AB"].to_numpy(dtype=float)
+            - samples["delta_t_AB"].to_numpy(dtype=float)
         )
         actual_time_b = samples["geocent_time_B"].to_numpy(dtype=float)
 
@@ -767,7 +768,7 @@ def run_minimal_symmetry_checks(samples, *, atol=1e-12):
             "Signal ordering failed: expected delta_t_AB > 0."
         )
         assert np.allclose(actual_time_b, expected_time_b, rtol=0.0, atol=atol), (
-            "geocent_time_B is inconsistent with geocent_time_A + delta_t_AB."
+            "geocent_time_B is inconsistent with geocent_time_A - delta_t_AB."
         )
 
 def test_A_B_analysis(result):
@@ -786,7 +787,7 @@ def test_A_B_analysis(result):
         default="unclassified",
     )
 
-    print(df["mass_mode"].value_counts(normalize=True))
+    print(df.groupby("mass_mode")["weights"].sum() / df["weights"].sum())
 
     if "log_likelihood" in df:
         print(
@@ -905,10 +906,10 @@ def Main(args):
         return
     #test for label switching
     # logger.info("$$$ begin Testing DINGO pipeline") 
-    # posterior_samples_1 = DP.infer_from_strain(
+    # posterior_samples_1 = DP.infer(
     #         num_samples=NUM_SAMPLES_TO_PLOT,
     #     )
-    # posterior_samples_0 = DP.infer_from_strain(
+    # posterior_samples_0 = DP.infer(
     #         num_samples=NUM_SAMPLES_TO_PLOT,
     #         model_name=model_name #model_270_1, best_model_1
     #     )
@@ -927,10 +928,12 @@ def Main(args):
     if args.infer:
         logger.info("$$$ running DINGO inference on initialized scenario")
 
-        samples = DP.infer_from_strain(
+        result = DP.infer(
             num_samples=args.num_samples_to_plot,
-            model_name=model_name
+            model_name=model_name,
+            importance_sample=True,
         )
+        samples = result.samples
         
         samples = add_component_masses(samples)
         run_minimal_symmetry_checks(samples)
