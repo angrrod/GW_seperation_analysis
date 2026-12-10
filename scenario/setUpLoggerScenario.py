@@ -4,7 +4,8 @@ import bilby
 from utils import get_postprocessing_dir,get_base_log_dir
 from .GWScenario import GWScenario
 
-def setUpLoggerScenario(log_dir=None, out_dir=None, *, legacy_resume=False):
+def setUpLoggerScenario(log_dir=None, out_dir=None, *, legacy_resume=False,
+                        saved_scenario_id=None):
     #set-up plotting dirs
     log_dir = get_base_log_dir() if log_dir is None else log_dir
     out_dir = get_postprocessing_dir() if out_dir is None else out_dir
@@ -26,6 +27,14 @@ def setUpLoggerScenario(log_dir=None, out_dir=None, *, legacy_resume=False):
     
     scenario   = GWScenario(logger)
     scenario.sampler_log_dir = log_dir
+    if saved_scenario_id is not None:
+        scenario.scenarioId = saved_scenario_id
+        scenario.configs["scenario"].update(
+            scenarioId=saved_scenario_id, generate_new_signal=False
+        )
+        for path in (scenario.getScenarioPath(), scenario.getSignalPath()):
+            if not path.is_file():
+                raise FileNotFoundError(path)
     scenario.setUpScenario(legacy_resume=legacy_resume)
     
     #test ifo's

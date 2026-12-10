@@ -68,6 +68,9 @@ def get_base_log_dir() -> Path:
 def get_postprocessing_dir() -> Path:
     return get_base_output_dir() / "postProcessing"
 
+def get_nested_sampling_results_path() -> Path:
+    return get_postprocessing_dir() / "restricted_run_comparison" / "results_joint_close_good_2.hdf5"
+
 def get_base_work_dir() -> Path:
     """
     Root directory for all generated artifacts (logs, postProcessing, results, …).

@@ -414,6 +414,7 @@ def Main(argv=None):
         ], dtype=bool)
     
     results = []
+    calibration_sample_count = 0
     for i in range(n_events):
         logger.info(
             "Generating calibration event %d/%d.",
@@ -452,6 +453,16 @@ def Main(argv=None):
         ) 
         
         results.append(result)
+        event_sample_count = len(result.samples)
+        calibration_sample_count += event_sample_count
+        logger.info(
+            "$$$ -- P–P calibration progress: %d/%d events ready for plotting, "
+            "%d posterior samples from this event, %d total.",
+            len(results),
+            n_events,
+            event_sample_count,
+            calibration_sample_count,
+        )
     output_directory = Path(data_dir) / "calibration"
     output_directory.mkdir(parents=True, exist_ok=True)
 

@@ -6,22 +6,18 @@ import numpy as np
 from scipy.stats import gaussian_kde,entropy
 import yaml
 from pathlib import Path
-from .paths import get_config_dir
+from .paths import get_config_dir, get_nested_sampling_results_path
 
 ### helper functions ###
-def createCornerPlot(samps,params,color,fig,truths):
-    fig = corner.corner(
-        samps,
-        labels        = params,          # base labels, no _A/_B
-        color         = color,
-        truths        = truths,
-        truth_color   = "black",
-        plot_contours = True,
-        fill_contours = False,
-        hist_kwargs   = dict(density=True),
-        fig           = fig,    # None for first call; existing fig later
-    )
-    return fig
+def createCornerPlot(samps, params, color, fig, truths, **kwargs):
+    settings = {
+        "truth_color": "black",
+        "plot_contours": True,
+        "fill_contours": False,
+        "hist_kwargs": {"density": True},
+    }
+    settings.update(kwargs)
+    return corner.corner(samps, labels=params, color=color, truths=truths, fig=fig, **settings)
 
 def addSuffixes(strings):
     suffixed_A = {s + "_A":s for s in strings}
@@ -42,6 +38,14 @@ def exctractResults(h5_path,logger):
             methodInfo              = readMetaData(store,methodKey,'meta_json',logger)
             methodDict              = {'methodInfo' : methodInfo}
             results[method_name]    =  {'diagnostics' : methodDict | diagnostics,'posteriors': posteriors}
+    return results
+
+
+def load_nested_sampling_results(logger, h5_path=None):
+    """Read the archived joint nested-sampling posterior and its diagnostics."""
+    path = get_nested_sampling_results_path() if h5_path is None else Path(h5_path)
+    results = exctractResults(path, logger)
+    logger.info("Loaded nested-sampling results from %s.", path)
     return results
     
 def add_derived_times(posteriors):

@@ -1019,6 +1019,7 @@ class DINGO_pipeline(Pipeline_Amortized):
     def infer(
         self, num_samples: int, injection=None, model_name: str | Path = "model_latest.pt",
         *, model=None, importance_sample: bool = False, support_mask=None,
+        use_all_scenario_ifos: bool = False,
     ):
         """Sample the joint posterior and optionally return a weighted DINGO Result.
 
@@ -1027,6 +1028,8 @@ class DINGO_pipeline(Pipeline_Amortized):
         importance_sample selects between a weighted Result and an unweighted DataFrame.
         support_mask optionally takes the draws and returns one boolean per row
         to apply additional target support cuts before likelihood evaluation.
+        use_all_scenario_ifos evaluates the target likelihood on the full scenario
+        detector network while conditioning the proposal on its trained detectors.
         """
         # Draw from the trained proposal once and keep its log density for DINGO.
         context = self.build_context_from_initialized_scenario() if injection is None else injection
@@ -1035,7 +1038,8 @@ class DINGO_pipeline(Pipeline_Amortized):
         else:
             self._validate_model_type(model, "The supplied model")
         sampler = JointPosteriorSampler(model=model)
-        sampler.context = context
+        # Dingo pops "parameters" into its metadata. Keep it for the RB fiducial.
+        sampler.context = context.copy()
         sampler.run_sampler(num_samples=num_samples, batch_size=1_000, isJoint=True)
         samples = sampler.samples
 
@@ -1068,8 +1072,9 @@ class DINGO_pipeline(Pipeline_Amortized):
             ):
                 raise ValueError("The inference context must match the current scenario strain.")
         method = JointLikelihoodlMethod(self.scenario, self.logger, "joint")
+        likelihood_ifos = self.scenario.ifos if use_all_scenario_ifos else event_ifos
         joint_likelihood = method.getLikelihood(
-            deepcopy(event_ifos), fiducial=context["parameters"], prior=target_prior
+            deepcopy(likelihood_ifos), fiducial=context["parameters"], prior=target_prior
         )
 
         # Supply the joint target and let DINGO calculate the weights and ESS.
