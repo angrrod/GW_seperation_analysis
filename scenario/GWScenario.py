@@ -153,28 +153,30 @@ class GWScenario:
         # TODO: Test this
         #ifos = bilby.gw.detector.InterferometerList(['CE', 'ET'])
 
-        #Einstein telescope set-up at rhine meuse
-        latitude_deg  = 50.85      
-        longitude_deg = 5.70    
-        elevation_m   = 100.0   #altitude of detector
-        
-        xarm_azimuth_deg = 0.0
-        yarm_azimuth_deg = xarm_azimuth_deg + 60.0
-
         f_min  = self.configs["domain"]["f_min"]
         f_max  = self.configs["dataset_settings"]["f_s"] / 2
-        ifos_1 = TriangularInterferometer(
-            name                   = "ET",
-            minimum_frequency      = f_min,   # choose consistently with your waveform and PSD validity
-            maximum_frequency      = f_max,   # e.g. Nyquist-ish; bilby will also use your strain settings
-            length                 = 10.0,               # km                              
-            latitude               = latitude_deg,
-            longitude              = longitude_deg,
-            elevation              = elevation_m,
-            power_spectral_density = PSD_ET,
-            xarm_azimuth           = xarm_azimuth_deg,
-            yarm_azimuth           = yarm_azimuth_deg
-        )
+
+        #Einstein telescope set-up at rhine meuse
+        # latitude_deg  = 50.85      
+        # longitude_deg = 5.70    
+        # elevation_m   = 100.0   #altitude of detector
+        
+        # xarm_azimuth_deg = 0.0
+        # yarm_azimuth_deg = xarm_azimuth_deg + 60.0
+
+
+        # ifos_1 = TriangularInterferometer(
+        #     name                   = "ET",
+        #     minimum_frequency      = f_min,   # choose consistently with your waveform and PSD validity
+        #     maximum_frequency      = f_max,   # e.g. Nyquist-ish; bilby will also use your strain settings
+        #     length                 = 10.0,               # km                              
+        #     latitude               = latitude_deg,
+        #     longitude              = longitude_deg,
+        #     elevation              = elevation_m,
+        #     power_spectral_density = PSD_ET,
+        #     xarm_azimuth           = xarm_azimuth_deg,
+        #     yarm_azimuth           = yarm_azimuth_deg
+        # )
         
         # CE set-up
         H1     = bilby.gw.detector.get_empty_interferometer("H1")
@@ -186,8 +188,9 @@ class GWScenario:
             ifo.power_spectral_density = PSD_CE
             ifo.length                 = 40.0 #km
             ifo.minimum_frequency      = f_min
-            ifo.maximum_frequency      = f_max
-        ifos = bilby.gw.detector.InterferometerList(ifos_1 + ifos_2)
+            ifo.maximum_frequency      = f_max 
+        ifos_total = ifos_2 # + ifos_1
+        ifos = bilby.gw.detector.InterferometerList(ifos_total)
         
         return ifos
     

@@ -75,6 +75,13 @@ export PYTHONPATH="$PROJECT_DIR:$PYTHONPATH"
 
 cd "$VSC_DATA/GW_separation"
 
-# Run the Python script using srun and pass the parameters explicitly
-# srun python "$PROJECT_DIR/scripts/Debug_dingo.py"
-srun python -u "$PROJECT_DIR/scripts/Debug_dingo.py" "$@"
+# Optional environment defaults. Checkpoint and config flags can also be
+# passed directly to sbatch alongside --model-type full and --no-infer.
+training_args=()
+if [[ -n "${GW_WARM_START_CHECKPOINT:-}" ]]; then
+    training_args+=(--warm-start "$GW_WARM_START_CHECKPOINT")
+fi
+if [[ -n "${GW_TRAINING_RESUME_CONFIG:-}" ]]; then
+    training_args+=(--resume-config "$GW_TRAINING_RESUME_CONFIG")
+fi
+srun python -u "$PROJECT_DIR/scripts/Debug_dingo.py" "${training_args[@]}" "$@"

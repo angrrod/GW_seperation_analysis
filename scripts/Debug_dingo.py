@@ -387,6 +387,19 @@ def parse_args():
         "--checkpoint", type=Path, default=Path("best_model.pt"),
         help="Inference checkpoint name in the training directory, or an absolute path.",
     )
+    training_checkpoint = parser.add_mutually_exclusive_group()
+    training_checkpoint.add_argument(
+        "--warm-start", type=Path,
+        help="Start a new training schedule from a saved model's weights.",
+    )
+    training_checkpoint.add_argument(
+        "--resume-training", type=Path,
+        help="Resume from a checkpoint containing optimizer and scheduler state.",
+    )
+    parser.add_argument(
+        "--resume-config", type=Path,
+        help="Warm-start settings file. Defaults to training_resume.yml in the config directory.",
+    )
 
     parser.add_argument(
         "--diagnose-io",
@@ -400,7 +413,12 @@ def parse_args():
         default=20000,
     )
 
-    return parser.parse_args()
+    args = parser.parse_args()
+    if args.resume_config is not None and args.warm_start is None:
+        parser.error("--resume-config requires --warm-start.")
+    if not args.train and (args.warm_start is not None or args.resume_training is not None):
+        parser.error("Training checkpoints require --train.")
+    return args
 
 def diagnose_dingo_io(
     DP,
@@ -923,7 +941,13 @@ def Main(args):
     if args.train:
         logger.info("$$$ training DINGO pipeline")
         with profile_cpu(DP.train_dir):
-            DP.train()
+            if args.resume_training is not None:
+                DP.train(
+                    start_from_checkpoint=True,
+                    checkpoint_name=args.resume_training.expanduser().resolve(),
+                )
+            else:
+                DP.train(warm_start=args.warm_start, resume_config=args.resume_config)
 
     if args.infer:
         logger.info("$$$ running DINGO inference on initialized scenario")

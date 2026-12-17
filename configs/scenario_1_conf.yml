@@ -14,7 +14,7 @@ relative_binning:
   delta: 0.01  # Phase tolerance for frequency bins; smaller values give finer binning.
 
 dynesty:
-  nlive: 10000
+  nlive: 1000
   dlogz: 0.1
   sample: rslice
   slices: 100  # Slice updates per replacement; null uses Dynesty's default (3 + ndim).

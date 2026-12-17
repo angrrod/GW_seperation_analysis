@@ -327,7 +327,6 @@ def pair_passes_mass_cuts(chirp_mass_a, mass_ratio_a, chirp_mass_b, mass_ratio_b
             return False
     return True
 
-
 def find_calibration_checkpoint(root: Path, filename: str, run_id: str | None) -> Path:
     """Find the requested training run or the newest run containing the checkpoint."""
     if run_id is not None:
@@ -345,7 +344,6 @@ def find_calibration_checkpoint(root: Path, filename: str, run_id: str | None) -
     if not checkpoint.is_file():
         raise FileNotFoundError(f"Calibration checkpoint not found: {checkpoint}")
     return checkpoint.resolve()
-
 
 def Main(argv=None):
     parser = argparse.ArgumentParser()

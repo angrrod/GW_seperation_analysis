@@ -6,6 +6,7 @@ import yaml
 from pathlib import Path
 import subprocess
 import os
+from tempfile import mkdtemp
 from unittest.mock import patch
 import dingo.gw.training.train_pipeline as dingo_train_pipeline
 from dingo.gw.training.train_pipeline import (
@@ -28,7 +29,7 @@ from dingo.core.posterior_models.vector_copula_Model import CopulaNormalizingFlo
 from dingo.gw.inference.gw_samplers import GWSampler
 from threadpoolctl import threadpool_limits
 from utils.paths import get_config_dir, get_dingo_dir_data, get_cosmic_explorer_psd_path,get_waveform_dataset_path, get_asd_dataset_path
-from utils.utils import load_config
+from utils.utils import get_config_path, load_config
 from copy import deepcopy
 from numbers import Number
 import wandb
@@ -901,7 +902,83 @@ class DINGO_pipeline(Pipeline_Amortized):
 
         return pm, wfd
 
-    def train(self,start_from_checkpoint = False, checkpoint_name="model_latest.pt",):
+    def _prepare_warm_start(self, checkpoint, resume_config):
+        """Use checkpoint weights with a fresh optimizer and a configurable stage schedule."""
+        resume_config = Path(resume_config or "training_resume.yml").expanduser()
+        config_path = get_config_path(resume_config.resolve() if resume_config.is_file() else resume_config)
+        with config_path.open() as config_file:
+            settings = yaml.safe_load(config_file)
+        allowed = {"start_stage", "training", "waveform_dataset_path", "asd_dataset_path"}
+        if not isinstance(settings, dict) or settings.keys() - allowed:
+            raise ValueError(f"Invalid warm-start settings in {config_path}")
+
+        checkpoint = Path(checkpoint).expanduser().resolve(strict=True)
+        model = self.load_model(checkpoint)
+        training_settings = model.metadata["train_settings"]
+        source_stages = training_settings["training"]
+        stage_names = [f"stage_{i}" for i in range(len(source_stages))]
+        start_stage = settings.get("start_stage", "stage_0")
+        overrides = settings.get("training", {})
+        if start_stage not in stage_names:
+            raise ValueError(f"Unknown warm-start stage {start_stage!r}")
+        selected = stage_names[stage_names.index(start_stage):]
+        if not isinstance(overrides, dict) or overrides.keys() - set(selected):
+            raise ValueError("Training overrides must refer to stages in the selected schedule.")
+
+        stages = {}
+        for i, name in enumerate(selected):
+            stage = deepcopy(source_stages[name])
+            stage_overrides = overrides.get(name, {})
+            if not isinstance(stage_overrides, dict):
+                raise ValueError(f"Overrides for {name} must be a mapping.")
+            for key, value in stage_overrides.items():
+                original = stage.get(key)
+                if isinstance(original, dict) and isinstance(value, dict):
+                    # Preserve unspecified settings when the optimizer or scheduler type stays the same.
+                    if value.get("type", original.get("type")) == original.get("type"):
+                        value = {**original, **value}
+                stage[key] = value
+            if type(stage["epochs"]) is not int or stage["epochs"] < 1:
+                raise ValueError(f"{name} must have a positive number of epochs.")
+            asd_path = settings.get("asd_dataset_path", stage["asd_dataset_path"])
+            stage["asd_dataset_path"] = str(Path(asd_path).expanduser().resolve(strict=True))
+            stages[f"stage_{i}"] = stage
+        stages["stage_0"]["reuse_optimizer"] = False
+        training_settings["training"] = stages
+
+        data_settings = training_settings["data"]
+        waveform_path = settings.get("waveform_dataset_path", data_settings["waveform_dataset_path"])
+        data_settings["waveform_dataset_path"] = str(Path(waveform_path).expanduser().resolve(strict=True))
+
+        model.metadata["warm_start"] = {
+            "checkpoint": str(checkpoint), "epoch": model.epoch,
+            "iteration": model.iteration, "start_stage": start_stage,
+        }
+        model.epoch = 0
+        model.iteration = 0
+        self.train_dir = Path(mkdtemp(prefix="warm_start_", dir=self.train_dir))
+        self.logger.info("Training from %s with %s. Output directory %s.", checkpoint, config_path, self.train_dir)
+
+        local_data = deepcopy(data_settings)
+        leave_on_disk = self.local_settings.get("leave_waveforms_on_disk", True)
+        local_data["waveform_dataset_path"] = dingo_train_pipeline.copy_files_to_local(
+            file_path=data_settings["waveform_dataset_path"],
+            local_dir=self.local_settings.get("local_cache_path"),
+            leave_keys_on_disk=leave_on_disk,
+            is_condor="condor" in self.local_settings,
+        )
+        self.waveform_dataset = dingo_train_pipeline.build_dataset(
+            data_settings=local_data, leave_waveforms_on_disk=leave_on_disk,
+        )
+        if self.local_settings.get("wandb"):
+            wandb.init(config=model.metadata, dir=str(self.train_dir), **self.local_settings["wandb"])
+
+    def train(self, start_from_checkpoint=False, checkpoint_name="model_latest.pt", *,
+              warm_start=None, resume_config=None):
+        if start_from_checkpoint and warm_start is not None:
+            raise ValueError("Choose either training-state resume or a warm start.")
+        if resume_config is not None and warm_start is None:
+            raise ValueError("A warm-start config requires a warm-start checkpoint.")
         # This custom entry point bypasses Dingo's run_training(), which normally
         # applies local.float32_matmul_precision. Apply it for new and resumed runs.
         set_float32_matmul_precision(self.local_settings)
@@ -909,13 +986,9 @@ class DINGO_pipeline(Pipeline_Amortized):
             "$$$ float32 matmul precision: %s",
             torch.get_float32_matmul_precision(),
         )
-        path = self.train_dir / 'history.txt'
-        if not start_from_checkpoint:
-            path = self.train_dir / "history.txt"
-            if path.exists():
-                path.unlink()
-        
-        if start_from_checkpoint:
+        if warm_start is not None:
+            self._prepare_warm_start(warm_start, resume_config)
+        elif start_from_checkpoint:
 
             checkpoint_path = (
                 self.train_dir / checkpoint_name
@@ -929,11 +1002,15 @@ class DINGO_pipeline(Pipeline_Amortized):
                 )
             )
             self._validate_model_type(model, checkpoint_path)
+            if model.optimizer is None:
+                raise ValueError("This checkpoint lacks training state. Load it with --warm-start.")
             self.model, self.waveform_dataset = model, waveform_dataset
             self._adapt_full_model()
 
         else:
-            # THIS is where prepare_training() gets called.
+            history = self.train_dir / "history.txt"
+            if history.exists():
+                history.unlink()
             self.prepare_training()
 
         # Keep the numerical setting with saved checkpoints, as Dingo's standard
