@@ -2,8 +2,8 @@ scenario:
   time_delta: 0.1 #time between the 2 signals
   UseRelBinning: True 
   ineject_random_sample: False  # generate a random or fixed signal-> needed for randomly testing
-  generate_new_signal: True  # generate a new signal can be random or not, # needed to update the stored params
-  scenarioId: "test_correlation_lower" #test_correlation_lower" #used for storing the PSD/noise strain  
+  generate_new_signal: False  # generate a new signal can be random or not, # needed to update the stored params
+  scenarioId: "test_correlation_lower_HLV" #test_correlation_lower" #used for storing the PSD/noise strain  
 
 prior_controls:
   restrict_prior: True
@@ -15,7 +15,7 @@ relative_binning:
 
 dynesty:
   nlive: 1000
-  dlogz: 0.1
+  dlogz: 0.05
   sample: rslice
-  slices: 100  # Slice updates per replacement; null uses Dynesty's default (3 + ndim).
+  slices: 200  # Slice updates per replacement; null uses Dynesty's default (3 + ndim).
   bound: multi

@@ -178,10 +178,11 @@ class GWScenario:
         #     yarm_azimuth           = yarm_azimuth_deg
         # )
         
-        # CE set-up
+        # CE set-up with V1 location as well
         H1     = bilby.gw.detector.get_empty_interferometer("H1")
         L1     = bilby.gw.detector.get_empty_interferometer("L1")
-        ifos_2 = bilby.gw.detector.InterferometerList([H1, L1])
+        V1     = bilby.gw.detector.get_empty_interferometer("V1")
+        ifos_2 = bilby.gw.detector.InterferometerList([H1, L1, V1])
         
         # Load spectral density according to the file
         for ifo in ifos_2:
